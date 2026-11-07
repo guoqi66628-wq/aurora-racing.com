@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f1e5">
+  <title>鹈鹕的海边骑行</title>
+  <style>
+    :root { color-scheme: light; --ink: #243e3a; --paper: #f5f1e5; --orange: #ec7454; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--paper); color: var(--ink); font-family: Georgia, "Noto Serif SC", "Songti SC", serif; }
+    button { font: inherit; }
+    .page { width: min(1180px, calc(100% - 64px)); margin: auto; }
+    .topbar { height: 90px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #c9d0bf; }
+    .brand { display: flex; align-items: center; gap: 11px; font: 700 12px/1.2 Georgia, serif; letter-spacing: .18em; }
+    .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--ink); border-radius: 50%; font-size: 17px; letter-spacing: 0; }
+    .top-note, .eyebrow, .scene-label, .footer { font-family: "Trebuchet MS", "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+    .top-note { color: #70847a; }
+    main { padding: 54px 0 42px; }
+    .intro { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 30px; }
+    .eyebrow { color: #bf694e; margin: 0 0 15px; }
+    h1 { margin: 0; font-size: clamp(40px, 6.1vw, 76px); line-height: 1; letter-spacing: -.055em; font-weight: 400; }
+    h1 em { color: #d37055; font-weight: 400; }
+    .intro-copy { max-width: 240px; margin: 0 0 5px; color: #708079; font-size: 14px; line-height: 1.8; }
+    .postcard { position: relative; overflow: hidden; border-radius: 3px; background: #b8dcd4; box-shadow: 0 18px 45px #375e4c14; }
+    .scene { display: block; width: 100%; height: auto; }
+    .scene-label { position: absolute; z-index: 1; top: 26px; left: 30px; color: #446b60; line-height: 1.8; }
+    .scene-label span { display: block; font-size: 9px; opacity: .65; letter-spacing: .12em; }
+    .stamp { position: absolute; top: 26px; right: 30px; width: 70px; height: 70px; border: 1px solid #557c6d80; border-radius: 50%; display: grid; place-content: center; text-align: center; color: #557c6d; font: 700 9px/1.4 "Trebuchet MS", sans-serif; letter-spacing: .12em; transform: rotate(12deg); }
+    .controls { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 0; border-bottom: 1px solid #c9d0bf; }
+    .caption { margin: 0; color: #6c7e73; font-size: 13px; line-height: 1.7; }
+    .caption strong { color: var(--ink); font-weight: 400; }
+    .toggle { flex: none; display: inline-flex; align-items: center; gap: 10px; padding: 11px 17px; border: 1px solid #829789; border-radius: 999px; color: var(--ink); background: transparent; cursor: pointer; font-family: "Trebuchet MS", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 700; letter-spacing: .05em; transition: background .2s, color .2s; }
+    .toggle:hover { background: var(--ink); color: var(--paper); }
+    .toggle:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+    .toggle-icon { width: 14px; text-align: center; font-size: 13px; }
+    .footer { display: flex; justify-content: space-between; gap: 16px; padding-top: 22px; color: #87968a; font-size: 9px; }
+    .cloud-one { animation: drift 8s ease-in-out infinite alternate; }
+    .cloud-two { animation: drift 11s ease-in-out infinite alternate-reverse; }
+    .sea-line { animation: drift 4s ease-in-out infinite alternate; }
+    .rider { animation: bob .9s ease-in-out infinite alternate; }
+    .paused .cloud-one, .paused .cloud-two, .paused .sea-line, .paused .rider { animation-play-state: paused; }
+    @keyframes drift { to { transform: translateX(18px); } }
+    @keyframes bob { to { transform: translateY(-3px); } }
+    @media (prefers-reduced-motion: reduce) { .cloud-one, .cloud-two, .sea-line, .rider { animation: none; } }
+    @media (max-width: 600px) {
+      .page { width: min(100% - 32px, 1180px); }
+      .topbar { height: 68px; }
+      .top-note { font-size: 8px; letter-spacing: .1em; }
+      main { padding-top: 40px; }
+      .intro { display: block; margin-bottom: 22px; }
+      .intro-copy { margin-top: 16px; max-width: none; font-size: 13px; }
+      .scene-label { top: 12px; left: 14px; font-size: 8px; }
+      .scene-label span { font-size: 7px; }
+      .stamp { top: 12px; right: 14px; width: 43px; height: 43px; font-size: 6px; }
+      .controls { align-items: flex-start; }
+      .caption { font-size: 12px; }
+      .toggle { padding: 9px 12px; }
+      .footer { font-size: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">P</span><span>PELICAN<br>POST</span></div>
+      <div class="top-note">A LITTLE MOMENT OF JOY &nbsp; ✳</div>
+    </header>
+
+    <main>
+      <div class="intro">
+        <div><p class="eyebrow">POSTCARD NO. 01 &nbsp; / &nbsp; THE COASTAL ROUTE</p><h1>慢慢骑，<em>慢慢看。</em></h1></div>
+        <p class="intro-copy">风是咸咸的，阳光是暖暖的。<br>今天的目的地，是好心情。</p>
+      </div>
+
+      <div class="postcard" id="postcard">
+        <div class="scene-label">A RIDE BY THE SEA <span>跟着鹈鹕去兜风</span></div>
+        <div class="stamp" aria-hidden="true">SLOW<br>DOWN<br>✳</div>
+        <svg class="scene" viewBox="0 0 900 570" role="img" aria-labelledby="scene-title scene-description" xmlns="http://www.w3.org/2000/svg">
+          <title id="scene-title">鹈鹕的海边自行车之旅</title>
+          <desc id="scene-description">一只戴着帽子的鹈鹕骑着橘红色自行车，悠闲地经过海边。</desc>
+          <rect width="900" height="570" fill="#b9ded7"/>
+          <circle cx="704" cy="126" r="54" fill="#f5e6a9"/>
+          <g fill="#edf3e6" opacity=".85" class="cloud-one"><path d="M96 143c5-17 20-23 33-14 7-23 38-26 50-5 19-7 35 5 36 19z"/><path d="M125 154h67" fill="none" stroke="#edf3e6" stroke-width="3" stroke-linecap="round"/></g>
+          <g fill="#edf3e6" opacity=".8" class="cloud-two"><path d="M475 102c4-13 17-17 27-10 6-19 30-20 39-4 15-5 27 4 28 14z"/></g>
+          <path d="M0 312c118-45 191-34 280-3 95 34 166 25 250-7 123-47 241-28 370 14v86H0z" fill="#95c8bd"/>
+          <path d="M0 347c100-29 187-20 280 8 114 35 202 4 303-17 112-23 215-14 317 20v87H0z" fill="#74b6aa"/>
+          <g class="sea-line" fill="none" stroke="#d9eee2" stroke-linecap="round" stroke-width="3" opacity=".65"><path d="M45 373h66m16 0h18m498-10h72m14 0h30M70 410h96m526-9h102M224 385h31m329 20h28"/></g>
+          <path d="M0 440c151-16 300-12 451-5 167 8 301-10 449-5v140H0z" fill="#e7d5a8"/>
+          <path d="M0 493c244-18 504 8 900-11v88H0z" fill="#d5bc89"/>
+          <path d="M0 505c234-15 558 9 900-11" fill="none" stroke="#f5e9c9" stroke-width="3" stroke-dasharray="30 22" opacity=".65"/>
+          <g fill="#75977d" opacity=".7"><path d="M80 452q-8-20-2-30 5 11 4 30m4 0q2-16 11-21-1 12-9 21z"/><path d="M785 450q-8-20-2-30 5 11 4 30m4 0q2-16 11-21-1 12-9 21z"/></g>
+          <ellipse cx="475" cy="524" rx="235" ry="15" fill="#856f55" opacity=".15"/>
+
+          <!-- Wheels and rotating spokes. -->
+          <g fill="none" stroke="#304b45" stroke-width="9"><circle cx="335" cy="433" r="88"/><circle cx="615" cy="433" r="88"/></g>
+          <g fill="none" stroke="#f9eed5" stroke-width="3"><circle cx="335" cy="433" r="77"/><circle cx="615" cy="433" r="77"/></g>
+          <g id="rear-spokes" stroke="#f9eed5" stroke-width="2" opacity=".8"><path d="M335 356v154M258 433h154M281 379l108 108M281 487l108-108"/></g>
+          <g id="front-spokes" stroke="#f9eed5" stroke-width="2" opacity=".8"><path d="M615 356v154M538 433h154M561 379l108 108M561 487l108-108"/></g>
+          <g fill="none" stroke="#e87858" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M335 433l91-105 51 105H335l112-91h114l-84 91"/><path d="M561 342l54 91M550 315l11 27"/></g>
+          <path d="M540 316h28q13 0 13 14" fill="none" stroke="#304b45" stroke-width="8" stroke-linecap="round"/>
+          <path d="M408 323h35" stroke="#304b45" stroke-width="9" stroke-linecap="round"/>
+          <circle cx="335" cy="433" r="7" fill="#304b45"/><circle cx="615" cy="433" r="7" fill="#304b45"/>
+          <circle cx="477" cy="433" r="24" fill="#f2dfb8" stroke="#304b45" stroke-width="4"/>
+          <g id="crank" stroke="#304b45" stroke-width="5" stroke-linecap="round"><path d="M456 433h42"/><path d="M450 433h12M492 433h12" stroke-width="7"/></g>
+
+          <!-- Pelican: the long beak and throat pouch make the rider unmistakable. -->
+          <g class="rider">
+            <path d="M430 303c35-2 58-20 71-48 12-27 11-66 41-76 22-7 44 7 47 28 2 16-4 30-18 36-16 7-21 15-21 31 0 31-13 61-39 79-21 14-58 19-83 3z" fill="#f7f5e9" stroke="#304b45" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M571 217c31 5 87 22 137 42-44 5-94 7-137 2-5-15-5-30 0-44z" fill="#ef9c65" stroke="#304b45" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M572 244c27 4 75 12 136 15-39 13-66 36-97 30-22-5-34-18-39-45z" fill="#e9ad77" stroke="#304b45" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M568 238c42 5 89 13 140 21" fill="none" stroke="#b9674c" stroke-width="2"/>
+            <path d="M376 308c11-35 52-48 101-36 41 10 64 37 59 64-6 33-39 53-83 51-47-2-86-30-77-79z" fill="#f7f5e9" stroke="#304b45" stroke-width="4"/>
+            <path d="M396 313c18-19 55-18 83-5 17 8 29 21 31 35-29 17-79 12-106-8-9-7-12-14-8-22z" fill="#d8e5d8" stroke="#304b45" stroke-width="3"/>
+            <path d="M418 326c11 8 25 13 42 14M428 315c12 7 24 11 37 12" fill="none" stroke="#adc8b8" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="562" cy="206" r="4" fill="#304b45"/><circle cx="563" cy="205" r="1.2" fill="#fff"/>
+            <path d="M514 190c5-25 25-39 49-34 15 3 25 13 27 27l-5 9z" fill="#e87858" stroke="#304b45" stroke-width="4"/>
+            <path d="M508 192c27-9 55-9 86 0" fill="none" stroke="#304b45" stroke-width="7" stroke-linecap="round"/>
+            <path d="M541 160l-4 23m19-25 2 23" stroke="#f5c1a4" stroke-width="3" stroke-linecap="round"/>
+            <path d="M501 294c20 3 32 13 42 27l15 5" fill="none" stroke="#f7f5e9" stroke-width="15" stroke-linecap="round"/>
+            <path d="M501 294c20 3 32 13 42 27l15 5" fill="none" stroke="#304b45" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <g fill="none" stroke="#d88957" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path id="back-leg" d="M449 370l-1 31 8 32"/><path id="front-leg" d="M466 369l24 31 8 33"/></g>
+          <g fill="none" stroke="#304b45" stroke-width="7" stroke-linecap="round"><path id="back-foot" d="M450 433h13"/><path id="front-foot" d="M492 433h13"/></g>
+          <g fill="#f6e7c5" opacity=".8"><circle cx="195" cy="468" r="3"/><circle cx="720" cy="470" r="3"/><circle cx="746" cy="460" r="2"/></g>
+        </svg>
+      </div>
+
+      <div class="controls">
+        <p class="caption"><strong>给生活踩一点轻松的节奏。</strong><br>海风作伴，不必赶路。</p>
+        <button class="toggle" id="toggle" type="button" aria-pressed="false"><span class="toggle-icon" aria-hidden="true">Ⅱ</span><span class="toggle-text">暂停动画</span></button>
+      </div>
+      <footer class="footer"><span>MADE FOR THE SLOW DAYS</span><span>TAKE THE SCENIC ROUTE &nbsp; ↗</span></footer>
+    </main>
+  </div>
+  <script>
+    (() => {
+      const postcard = document.getElementById('postcard');
+      const button = document.getElementById('toggle');
+      const icon = button.querySelector('.toggle-icon');
+      const text = button.querySelector('.toggle-text');
+      const rearSpokes = document.getElementById('rear-spokes');
+      const frontSpokes = document.getElementById('front-spokes');
+      const crank = document.getElementById('crank');
+      const backLeg = document.getElementById('back-leg');
+      const frontLeg = document.getElementById('front-leg');
+      const backFoot = document.getElementById('back-foot');
+      const frontFoot = document.getElementById('front-foot');
+      let paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let angle = 0;
+      let lastTime = null;
+      let frame = null;
+
+      function drawLeg(leg, foot, hipX, hipY, phase) {
+        const x = 477 + Math.cos(phase) * 21;
+        const y = 433 + Math.sin(phase) * 21;
+        const kneeX = (hipX + x) / 2 + 15;
+        const kneeY = (hipY + y) / 2 - 5;
+        leg.setAttribute('d', `M${hipX} ${hipY} L${kneeX} ${kneeY} L${x} ${y}`);
+        foot.setAttribute('d', `M${x - 6} ${y} h13`);
+      }
+
+      function draw() {
+        const degrees = angle * 180 / Math.PI;
+        rearSpokes.setAttribute('transform', `rotate(${degrees} 335 433)`);
+        frontSpokes.setAttribute('transform', `rotate(${degrees} 615 433)`);
+        crank.setAttribute('transform', `rotate(${degrees} 477 433)`);
+        drawLeg(backLeg, backFoot, 449, 370, angle + Math.PI);
+        drawLeg(frontLeg, frontFoot, 466, 369, angle);
+      }
+
+      function tick(time) {
+        if (paused) return;
+        if (lastTime !== null) angle += Math.min(time - lastTime, 50) * Math.PI * 2 / 1800;
+        lastTime = time;
+        draw();
+        frame = requestAnimationFrame(tick);
+      }
+
+      function updateState() {
+        postcard.classList.toggle('paused', paused);
+        button.setAttribute('aria-pressed', String(paused));
+        icon.textContent = paused ? '▶' : 'Ⅱ';
+        text.textContent = paused ? '播放动画' : '暂停动画';
+        if (frame !== null) cancelAnimationFrame(frame);
+        frame = null;
+        lastTime = null;
+        if (!paused) frame = requestAnimationFrame(tick);
+      }
+
+      button.addEventListener('click', () => { paused = !paused; updateState(); });
+      draw();
+      updateState();
+    })();
+  </script>
+</body>
+</html>

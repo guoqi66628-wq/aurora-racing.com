@@ -87,6 +87,7 @@ export default function Team() {
       enName: "Operations",
       members: [
         { name: "张城铭", roleTitle: "商业组组长", image: getAssetUrl("/images/team/zhang-chengming.webp") },
+        { name: "杨梓贻", roleTitle: "商业组组员", image: getAssetUrl("/images/team/yang-ziyi.webp") },
         { name: "陶劲安", roleTitle: "运营组组员", image: getAssetUrl("/images/team/tao-jinan.webp") },
       ]
     },
