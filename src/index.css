@@ -472,6 +472,8 @@ html[data-glass="on"] .hero-social-glass {
 .nav-desktop[data-hovering="true"] .nav-dropdown-trigger[data-current="true"],
 .nav-desktop[data-menu-hovering="true"] > .nav-pill-link[aria-current="page"],
 .nav-desktop[data-menu-hovering="true"] .nav-dropdown-trigger[data-current="true"],
+.nav-desktop[data-menu-hovering="true"] .nav-dropdown-trigger[data-open="true"],
+.nav-desktop[data-menu-hovering="true"] .nav-dropdown-trigger[aria-expanded="true"],
 .nav-desktop[data-hovering="true"] .nav-dropdown-trigger[data-open="true"] {
   background-color: transparent;
   box-shadow: none;
@@ -945,7 +947,7 @@ nav {
   }
 }
 
-@media (max-width: 440px) {
+@media (max-width: 767px) {
   .hero-section {
     padding-top: 88px;
   }
@@ -995,13 +997,13 @@ nav {
   }
 }
 
-@media (min-width: 361px) and (max-width: 440px) {
+@media (min-width: 361px) and (max-width: 767px) {
   .hero-mobile-school {
     font-size: 10.7525px;
   }
 
   .hero-mobile-title {
-    font-size: 52.624px;
+    font-size: 57.8864px;
   }
 
   .hero-mobile-subtitle {
@@ -1009,7 +1011,17 @@ nav {
   }
 
   .hero-content .cd-mob {
-    zoom: 0.584155;
+    zoom: 0.6425705;
+  }
+}
+
+/* Keep the 440px composition and grow it fluidly up to 576px.
+   Above that width the scale stays capped, avoiding a sudden size drop. */
+@supports (zoom: calc(100vw / 400px)) {
+  @media (min-width: 441px) and (max-width: 767px) {
+    .hero-content {
+      zoom: clamp(1.1, calc(100vw / 400px), 1.44);
+    }
   }
 }
 

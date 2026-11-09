@@ -1,5 +1,5 @@
 import { getAssetUrl } from "../utils/cdn";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, type PointerEvent as ReactPointerEvent } from "react";
 import { motion, useScroll, useMotionValueEvent, AnimatePresence, useReducedMotion } from "motion/react";
 import { Menu, X, ChevronDown } from "lucide-react";
 import { useIsMobile } from "../hooks/useIsMobile";
@@ -23,6 +23,11 @@ const teamOptions = [
 ];
 
 const PERFORMANCE_LAB_URL = "https://lab.aurora-racing.com/";
+const FINANCIAL_LAB_URL = "https://financial.aurora-racing.com/";
+const labOptions = [
+  { name: "Performance Lab", url: PERFORMANCE_LAB_URL },
+  { name: "Financial", url: FINANCIAL_LAB_URL },
+];
 const TELEMETRY_URL = "https://telemetry.aurora-racing.com/login";
 
 export default function Navbar() {
@@ -32,8 +37,10 @@ export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isCarsOpen, setIsCarsOpen] = useState(false);
   const [isTeamOpen, setIsTeamOpen] = useState(false);
+  const [isLabOpen, setIsLabOpen] = useState(false);
   const [isMobileCarsOpen, setIsMobileCarsOpen] = useState(false);
   const [isMobileTeamOpen, setIsMobileTeamOpen] = useState(false);
+  const [isMobileLabOpen, setIsMobileLabOpen] = useState(false);
   const isMobile = useIsMobile();
   const isCompact = useIsMobile(1024);
   const reduceMotion = useReducedMotion();
@@ -65,7 +72,7 @@ export default function Navbar() {
         setHidden(false);
       }
       // 向下滚动且滚动位置超过100px：隐藏导航栏
-      else if (isScrollingDown && latest > 100 && !isMobileMenuOpen && !isCarsOpen && !isTeamOpen) {
+      else if (isScrollingDown && latest > 100 && !isMobileMenuOpen && !isCarsOpen && !isTeamOpen && !isLabOpen) {
         setHidden(true);
       }
     }
@@ -112,8 +119,10 @@ export default function Navbar() {
     setIsMobileMenuOpen(false);
     setIsMobileCarsOpen(false);
     setIsMobileTeamOpen(false);
+    setIsMobileLabOpen(false);
     setIsCarsOpen(false);
     setIsTeamOpen(false);
+    setIsLabOpen(false);
   }, [hash, isMobile]);
 
   useEffect(() => {
@@ -121,18 +130,20 @@ export default function Navbar() {
   }, [isCompact]);
 
   useEffect(() => {
-    if (isCarsOpen || isTeamOpen) return;
+    if (isCarsOpen || isTeamOpen || isLabOpen) return;
     const desktopNav = navRef.current?.querySelector<HTMLElement>(".nav-desktop");
     if (desktopNav) delete desktopNav.dataset.menuHovering;
-  }, [isCarsOpen, isTeamOpen]);
+  }, [isCarsOpen, isTeamOpen, isLabOpen]);
 
   useEffect(() => {
     const closeMenus = () => {
       setIsMobileMenuOpen(false);
       setIsMobileCarsOpen(false);
       setIsMobileTeamOpen(false);
+      setIsMobileLabOpen(false);
       setIsCarsOpen(false);
       setIsTeamOpen(false);
+      setIsLabOpen(false);
     };
     const onPointerDown = (event: PointerEvent) => {
       if (!(event.target instanceof Node)) return;
@@ -141,6 +152,7 @@ export default function Navbar() {
       } else if (event.target instanceof Element && !event.target.closest('.nav-dropdown-group[data-open="true"]')) {
         setIsCarsOpen(false);
         setIsTeamOpen(false);
+        setIsLabOpen(false);
       }
     };
     const onKeyDown = (event: KeyboardEvent) => {
@@ -168,8 +180,10 @@ export default function Navbar() {
     setIsMobileMenuOpen(false);
     setIsMobileCarsOpen(false);
     setIsMobileTeamOpen(false);
+    setIsMobileLabOpen(false);
     setIsCarsOpen(false);
     setIsTeamOpen(false);
+    setIsLabOpen(false);
     if (isMobile) {
       scrollToSection(target);
     } else {
@@ -264,6 +278,22 @@ export default function Navbar() {
     animation.onfinish = finish;
   };
 
+  const handleMenuPointerEnter = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType !== "mouse") return;
+    const desktopNav = event.currentTarget.closest<HTMLElement>(".nav-desktop");
+    if (!desktopNav) return;
+    sliderReturnRef.current?.cancel();
+    sliderReturnRef.current = null;
+    if (hoverSliderRef.current) hoverSliderRef.current.style.opacity = "0";
+    delete desktopNav.dataset.hovering;
+    desktopNav.dataset.menuHovering = "true";
+  };
+
+  const handleMenuPointerLeave = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const desktopNav = event.currentTarget.closest<HTMLElement>(".nav-desktop");
+    if (desktopNav) delete desktopNav.dataset.menuHovering;
+  };
+
   return (
     <motion.nav
       ref={navRef}
@@ -323,7 +353,7 @@ export default function Navbar() {
             if (!slider) return;
             const containerRect = event.currentTarget.getBoundingClientRect();
             if (event.clientY < containerRect.top || event.clientY > containerRect.bottom) {
-              returnSlider(event.currentTarget);
+              if (event.currentTarget.dataset.menuHovering !== "true") returnSlider(event.currentTarget);
               return;
             }
             if (sliderReturnRef.current) {
@@ -410,6 +440,7 @@ export default function Navbar() {
                         setIsTeamOpen((open) => !open);
                         setIsCarsOpen(false);
                       }
+                      setIsLabOpen(false);
                     }}
                   >
                     <ChevronDown size={14} aria-hidden="true" />
@@ -419,14 +450,8 @@ export default function Navbar() {
                 <AnimatePresence>
                   {((item.dropdownType === 'cars' && isCarsOpen) || (item.dropdownType === 'team' && isTeamOpen)) && (
                     <motion.div
-                      onPointerEnter={(event) => {
-                        const desktopNav = event.currentTarget.closest<HTMLElement>(".nav-desktop");
-                        if (desktopNav && event.pointerType === "mouse") desktopNav.dataset.menuHovering = "true";
-                      }}
-                      onPointerLeave={(event) => {
-                        const desktopNav = event.currentTarget.closest<HTMLElement>(".nav-desktop");
-                        if (desktopNav) delete desktopNav.dataset.menuHovering;
-                      }}
+                      onPointerEnter={handleMenuPointerEnter}
+                      onPointerLeave={handleMenuPointerLeave}
                       initial={reduceMotion ? false : { opacity: 0, y: -10, scale: 0.95 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.95 }}
@@ -488,12 +513,46 @@ export default function Navbar() {
               </a>
             )
           ))}
-          <a
-            href={PERFORMANCE_LAB_URL}
-            className="nav-pill-link"
+          <div
+            className="nav-dropdown-group relative group"
+            data-open={isLabOpen}
+            onBlurCapture={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) setIsLabOpen(false);
+            }}
           >
-            LAB
-          </a>
+            <button
+              type="button"
+              className="nav-pill-link nav-dropdown-trigger pr-3"
+              aria-expanded={isLabOpen}
+              aria-controls="nav-lab-options"
+              onClick={() => {
+                setIsLabOpen((open) => !open);
+                setIsCarsOpen(false);
+                setIsTeamOpen(false);
+              }}
+            >
+              LAB <ChevronDown size={14} aria-hidden="true" className={`ml-2 transition-transform ${isLabOpen ? "rotate-180" : ""}`} />
+            </button>
+            <AnimatePresence>
+              {isLabOpen && (
+                <motion.div
+                  onPointerEnter={handleMenuPointerEnter}
+                  onPointerLeave={handleMenuPointerLeave}
+                  initial={reduceMotion ? false : { opacity: 0, y: -10, scale: 0.95 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -10, scale: 0.95 }}
+                  transition={{ duration: reduceMotion ? 0 : 0.12, ease: "easeOut" }}
+                  className="absolute top-full left-1/2 -translate-x-1/2 pt-3 origin-top"
+                >
+                  <div id="nav-lab-options" className="nav-dropdown-glass rounded-3xl p-2 flex flex-col min-w-[180px]">
+                    {labOptions.map((option) => (
+                      <a key={option.url} href={option.url} className="nav-dropdown-link" onClick={() => setIsLabOpen(false)}>{option.name}</a>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
           <a
             href={TELEMETRY_URL}
             target="_blank"
@@ -557,6 +616,7 @@ export default function Navbar() {
                               setIsMobileTeamOpen(!isMobileTeamOpen);
                               setIsMobileCarsOpen(false);
                             }
+                            setIsMobileLabOpen(false);
                           }}
                           className="nav-compact-toggle w-11 h-11 flex items-center justify-center rounded-full text-aurora-white/70 outline-none"
                           aria-label={
@@ -631,13 +691,30 @@ export default function Navbar() {
                     </motion.a>
                   )
                 ))}
-                <a
-                  href={PERFORMANCE_LAB_URL}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="nav-compact-link py-2.5 text-lg font-medium tracking-widest text-aurora-white/90"
-                >
-                  LAB
-                </a>
+                <div className="flex flex-col">
+                  <button
+                    type="button"
+                    className="nav-compact-link py-2.5 text-lg font-medium tracking-widest text-aurora-white/90 flex items-center justify-between"
+                    aria-expanded={isMobileLabOpen}
+                    aria-controls="nav-compact-lab-options"
+                    onClick={() => {
+                      setIsMobileLabOpen((open) => !open);
+                      setIsMobileCarsOpen(false);
+                      setIsMobileTeamOpen(false);
+                    }}
+                  >
+                    LAB <ChevronDown size={18} aria-hidden="true" className={`transition-transform ${isMobileLabOpen ? "rotate-180" : ""}`} />
+                  </button>
+                  <AnimatePresence>
+                    {isMobileLabOpen && (
+                      <motion.div id="nav-compact-lab-options" initial={{ maxHeight: 0, opacity: 0 }} animate={{ maxHeight: 200, opacity: 1 }} exit={{ maxHeight: 0, opacity: 0 }} transition={{ duration: 0.2 }} className="overflow-hidden pb-2 pt-1 flex flex-col pl-4">
+                        {labOptions.map((option) => (
+                          <a key={option.url} href={option.url} onClick={() => setIsMobileMenuOpen(false)} className="nav-compact-link nav-compact-sublink py-2 text-base font-display font-bold text-aurora-white/70">{option.name}</a>
+                        ))}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
                 <a
                   href={TELEMETRY_URL}
                   onClick={() => setIsMobileMenuOpen(false)}
