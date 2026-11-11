@@ -8,7 +8,12 @@ export default function Partners() {
   const [isExpanded, setIsExpanded] = useState(false);
 
   // Individual naming for sponsor logos to facilitate easy replacement
-  const specialStrategicSponsors = Array.from({ length: 4 }, (_, i) => `/images/partners/strategic-${i + 1}.webp`);
+  const specialStrategicSponsors = [
+    { src: '/images/partners/strategic-1.webp', link: null },
+    { src: '/images/partners/strategic-2.webp', link: null },
+    { src: '/images/partners/strategic-3.webp', link: 'https://qingxian.com/' },
+    { src: '/images/partners/strategic-4.webp', link: null },
+  ];
   const topSponsors = Array.from({ length: 3 }, (_, i) => `/images/partners/top-${i + 1}.webp`);
   const secondRowSponsors = Array.from({ length: 4 }, (_, i) => `/images/partners/top-rem-${i + 1}.webp`);
   const topStrategicSponsors = [...topSponsors, getAssetUrl("/images/partners/top-4.webp")];
@@ -57,23 +62,39 @@ export default function Partners() {
         {/* Special Strategic Sponsors Display */}
         {/* Mobile: 2x2 grid, Desktop: single row */}
         <div className="grid grid-cols-2 sm:flex sm:flex-row justify-center justify-items-center items-center gap-x-8 gap-y-8 sm:gap-8 md:gap-12 lg:gap-16 mb-16 w-full max-w-4xl mx-auto px-4 sm:px-0">
-          {specialStrategicSponsors.map((src, idx) => (
-            <motion.img
-              key={`special-sponsor-${idx}`}
-              initial={{ y: 20 }}
-              whileInView={{ y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: idx * 0.06 }}
-              src={src}
-              alt={`Special Strategic Sponsor ${idx + 1}`}
-              width="160"
-              height="64"
-              loading="lazy"
-              decoding="async"
-              className="w-[120px] sm:w-[140px] md:w-[160px] h-10 sm:h-14 md:h-16 object-contain hover:scale-110 transition-all duration-300"
-              referrerPolicy="no-referrer"
-            />
-          ))}
+          {specialStrategicSponsors.map((sponsor, idx) => {
+            const image = (
+              <motion.img
+                key={`special-sponsor-${idx}`}
+                initial={{ y: 20 }}
+                whileInView={{ y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: idx * 0.06 }}
+                src={sponsor.src}
+                alt={`Special Strategic Sponsor ${idx + 1}`}
+                width="160"
+                height="64"
+                loading="lazy"
+                decoding="async"
+                className="w-[120px] sm:w-[140px] md:w-[160px] h-10 sm:h-14 md:h-16 object-contain hover:scale-110 transition-all duration-300"
+                referrerPolicy="no-referrer"
+              />
+            );
+
+            return sponsor.link ? (
+              <a
+                key={`special-sponsor-link-${idx}`}
+                href={sponsor.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block"
+              >
+                {image}
+              </a>
+            ) : (
+              image
+            );
+          })}
         </div>
 
         <h3 className="text-base md:text-lg font-bold tracking-widest mb-8 md:mb-10 text-center text-slate-700">
