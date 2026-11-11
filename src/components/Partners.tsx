@@ -8,7 +8,7 @@ export default function Partners() {
   const [isExpanded, setIsExpanded] = useState(false);
 
   // Individual naming for sponsor logos to facilitate easy replacement
-  const specialStrategicSponsors = Array.from({ length: 2 }, (_, i) => `/images/partners/strategic-${i + 1}.webp`);
+  const specialStrategicSponsors = Array.from({ length: 4 }, (_, i) => `/images/partners/strategic-${i + 1}.webp`);
   const topSponsors = Array.from({ length: 3 }, (_, i) => `/images/partners/top-${i + 1}.webp`);
   const secondRowSponsors = Array.from({ length: 4 }, (_, i) => `/images/partners/top-rem-${i + 1}.webp`);
   const topStrategicSponsors = [...topSponsors, getAssetUrl("/images/partners/top-4.webp")];
