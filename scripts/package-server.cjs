@@ -24,9 +24,9 @@ if (fs.existsSync(output)) {
 fs.mkdirSync(output, { recursive: true });
 
 // Files to include (non-CDN assets that must be on the server)
+// Note: telemetry-login.html uses package:telemetry for standalone deployment
 const includePatterns = [
   'index.html',
-  'telemetry-login.html',
   '*.php',
   '*.xml',
   'robots.txt',
