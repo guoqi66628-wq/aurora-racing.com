@@ -55,7 +55,8 @@ export default function Partners() {
         </h3>
 
         {/* Special Strategic Sponsors Display */}
-        <div className="flex flex-row justify-center items-center gap-6 sm:gap-12 md:gap-24 lg:gap-32 mb-16 w-full max-w-5xl mx-auto flex-nowrap">
+        {/* Mobile: 2x2 grid, Desktop: single row */}
+        <div className="grid grid-cols-2 sm:flex sm:flex-row justify-center justify-items-center items-center gap-x-8 gap-y-8 sm:gap-8 md:gap-12 lg:gap-16 mb-16 w-full max-w-4xl mx-auto px-4 sm:px-0">
           {specialStrategicSponsors.map((src, idx) => (
             <motion.img
               key={`special-sponsor-${idx}`}
@@ -65,11 +66,11 @@ export default function Partners() {
               transition={{ delay: idx * 0.06 }}
               src={src}
               alt={`Special Strategic Sponsor ${idx + 1}`}
-              width="200"
-              height="80"
+              width="160"
+              height="64"
               loading="lazy"
               decoding="async"
-              className="w-[140px] sm:w-[200px] h-12 sm:h-20 md:h-24 object-contain hover:scale-110 transition-all duration-300"
+              className="w-[120px] sm:w-[140px] md:w-[160px] h-10 sm:h-14 md:h-16 object-contain hover:scale-110 transition-all duration-300"
               referrerPolicy="no-referrer"
             />
           ))}
