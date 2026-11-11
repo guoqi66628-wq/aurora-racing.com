@@ -9,6 +9,7 @@
     "clean": "node scripts/clean.cjs",
     "build": "npm run clean && vite build",
     "lint": "tsc --noEmit",
+    "package:hybrid": "node scripts/package-hybrid.cjs",
     "package:server": "node scripts/package-server.cjs",
     "package:telemetry": "node scripts/package-telemetry.cjs",
     "deploy:assets": "node --env-file-if-exists=.env.deploy scripts/sync-assets.cjs",
