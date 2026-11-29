@@ -1,0 +1,30 @@
+/* Scoped annual statement presentation for the technology organization. */
+html[data-organization=tech] #statementRange[hidden]{display:none!important}
+.forecast-chart-grid{stroke:#ded8e7;stroke-width:.8;stroke-dasharray:3 5}
+.forecast-chart-axis{fill:#7b8399;font-size:11px;font-family:inherit;font-variant-numeric:tabular-nums}
+.forecast-chart-axis.is-current{font-weight:650;fill:#65277c}
+.forecast-year-band{fill:#81549b;opacity:0}.forecast-year-band.is-current{opacity:.045}
+.forecast-statement-chart [data-forecast-tip]{cursor:pointer;outline:none}
+.forecast-statement-chart [data-forecast-tip]:focus-visible{stroke:#9671af;stroke-width:1.4;stroke-dasharray:4 4}
+.forecast-statement-card .statement-insight{white-space:normal;line-height:1.5}
+.forecast-unit{font-size:10px;color:#7b8399}.forecast-motion-card .motion-chart{min-width:0}
+.forecast-motion-group .motion-bar{transition:fill .6s,opacity .6s;opacity:.64}
+.forecast-motion-group.is-focused .motion-bar{opacity:1}.forecast-motion-group.is-focused .income{fill:#794491}
+.forecast-motion-group.is-focused .out{fill:#b49ac6}
+.forecast-motion-group .motion-focus-background{transition:opacity .65s}
+.forecast-motion-card .motion-values{gap:8px;flex-wrap:nowrap}.forecast-motion-card .motion-values strong{font-size:12px}
+.forecast-motion-card [data-forecast-focus]{cursor:pointer;outline:none}
+.forecast-motion-card [data-forecast-focus]:focus-visible{stroke:#a48abd;stroke-width:1.5;stroke-dasharray:4 4}
+.forecast-motion-card .motion-balance>strong{font-variant-numeric:tabular-nums}
+.forecast-detail-top{display:flex;justify-content:space-between;gap:14px;color:#8b7998;font-size:12px;padding:0 2px 4px}
+dialog:has(.forecast-source-table){width:min(980px,94vw);max-width:94vw}
+.forecast-source-table{min-width:540px;font-variant-numeric:tabular-nums}
+.forecast-source-table thead th{position:sticky;top:0;z-index:2}
+.forecast-source-table th:first-child{white-space:normal;min-width:220px;max-width:430px;font-weight:450;line-height:1.55}
+.forecast-source-table th,.forecast-source-table td{padding:11px 14px}
+.forecast-source-table .forecast-current-column{background:#eadff432;color:#65277c;font-weight:600}
+.forecast-source-table .forecast-row-unit{font-size:11px;color:#9990a5;text-align:center}
+.forecast-table-wrap{max-height:66vh;overflow:auto;border:1px solid #e3dbe94d;border-radius:12px}
+.forecast-source-table .negative{color:#ab6374}
+@media(max-width:700px){.forecast-motion-card .motion-values{flex-wrap:wrap}.forecast-source-table{min-width:510px}.forecast-source-table th:first-child{min-width:180px}.forecast-source-table th,.forecast-source-table td{padding:10px}.forecast-detail-top{font-size:11px}.forecast-motion-card .motion-balance>strong{font-size:27px}}
+@media(prefers-reduced-motion:reduce){.forecast-motion-card *{transition:none!important}}

@@ -9,13 +9,13 @@ export default function Partners() {
 
   // Individual naming for sponsor logos to facilitate easy replacement
   const specialStrategicSponsors = [
-    { src: '/images/partners/strategic-1.webp', link: null },
-    { src: '/images/partners/strategic-2.webp', link: null },
-    { src: '/images/partners/strategic-3.webp', link: 'https://qingxian.com/' },
-    { src: '/images/partners/strategic-4.webp', link: null },
+    { src: getAssetUrl('/images/partners/strategic-1.webp'), link: null },
+    { src: getAssetUrl('/images/partners/strategic-2.webp'), link: null },
+    { src: getAssetUrl('/images/partners/strategic-3.webp'), link: 'https://qingxian.com/' },
+    { src: getAssetUrl('/images/partners/strategic-4.webp'), link: null },
   ];
-  const topSponsors = Array.from({ length: 3 }, (_, i) => `/images/partners/top-${i + 1}.webp`);
-  const secondRowSponsors = Array.from({ length: 4 }, (_, i) => `/images/partners/top-rem-${i + 1}.webp`);
+  const topSponsors = Array.from({ length: 3 }, (_, i) => getAssetUrl(`/images/partners/top-${i + 1}.webp`));
+  const secondRowSponsors = Array.from({ length: 4 }, (_, i) => getAssetUrl(`/images/partners/top-rem-${i + 1}.webp`));
   const topStrategicSponsors = [...topSponsors, getAssetUrl("/images/partners/top-4.webp")];
   const expandedStrategicSponsors = [...secondRowSponsors, getAssetUrl("/images/partners/top-rem-5.webp")];
   const visibleMobileStrategicSponsors = isExpanded
@@ -27,7 +27,7 @@ export default function Partners() {
       name: "紧密合作伙伴",
       color: "text-slate-700",
       sponsors: [
-        ...Array.from({ length: 12 }, (_, i) => `/images/partners/tier1-${i + 1}.webp`),
+        ...Array.from({ length: 12 }, (_, i) => getAssetUrl(`/images/partners/tier1-${i + 1}.webp`)),
         getAssetUrl("/images/partners/tier1-13.webp"),
       ],
       gridClass: "grid-cols-3 sm:grid-cols-3 md:grid-cols-5 px-4 md:px-0",
@@ -35,7 +35,7 @@ export default function Partners() {
     {
       name: "合作伙伴",
       color: "text-slate-600",
-      sponsors: Array.from({ length: 14 }, (_, i) => `/images/partners/tier2-${i + 1}.webp`),
+      sponsors: Array.from({ length: 14 }, (_, i) => getAssetUrl(`/images/partners/tier2-${i + 1}.webp`)),
       gridClass: "grid-cols-3 sm:grid-cols-3 md:grid-cols-5 px-4 md:px-0",
     }
   ];

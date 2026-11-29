@@ -10,6 +10,7 @@
  */
 
 import type { HyaliteAPI, HyaliteOptions } from "../vendor/hyalite";
+import hyaliteFallbackUrl from "../vendor/hyalite.js?url";
 
 /** 与 useIsMobile 的默认断点、Tailwind md 保持一致 */
 export const GLASS_DESKTOP_BREAKPOINT = 768;
@@ -87,6 +88,7 @@ export function ensureHyalite(): Promise<HyaliteAPI | null> {
   enginePromise ??= new Promise<HyaliteAPI | null>((resolve) => {
     // 🔧 修复：立即加载而不是等待 idle，确保 Specs 挂载时引擎已就绪
     void import("../vendor/hyalite.js")
+      .catch(() => import(/* @vite-ignore */ new URL(hyaliteFallbackUrl, window.location.origin).href))
       .then(() => {
         const api = window.Hyalite;
         if (!api || !api.supported()) return resolve(null);

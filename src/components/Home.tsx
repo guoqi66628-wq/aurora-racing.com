@@ -3,6 +3,15 @@ import { Instagram, ShoppingCart } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useLiquidGlass } from "../hooks/useLiquidGlass";
 import { getAssetUrl } from "../utils/cdn";
+import {
+  DAY_MS,
+  RACE_SCHEDULE,
+  RACE_START,
+  SEASON_YEAR,
+  getPreviewPhase,
+  getRacePhase,
+  type RacePhase,
+} from "../lib/raceSchedule";
 
 export default function Home() {
   const [timeLeft, setTimeLeft] = useState({
@@ -12,35 +21,54 @@ export default function Home() {
     seconds: 0,
   });
   const [isInitialized, setIsInitialized] = useState(false);
+  const [phase, setPhase] = useState<RacePhase>({ kind: "countdown" });
 
   useEffect(() => {
-    // Target date: Nov 16th, 2026, 00:00:00 Beijing time
-    const targetDate = new Date("2026-11-16T00:00:00+08:00");
+    const preview = getPreviewPhase(window.location.search);
+    if (preview) {
+      setPhase(preview);
+      setIsInitialized(true);
+      return;
+    }
 
-    // Calculate immediately to avoid showing 0s
-    const calculateTimeLeft = () => {
-      const currentTime = new Date();
-      const difference = targetDate.getTime() - currentTime.getTime();
-
-      if (difference > 0) {
+    const tick = () => {
+      const now = new Date();
+      const next = getRacePhase(now);
+      if (next.kind === "countdown") {
+        const difference = RACE_START.getTime() - now.getTime();
         setTimeLeft({
-          days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+          days: Math.floor(difference / DAY_MS),
           hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
           minutes: Math.floor((difference / 1000 / 60) % 60),
           seconds: Math.floor((difference / 1000) % 60),
         });
-        setIsInitialized(true);
       }
+      // 只在阶段/天数变化时更新，避免每秒无意义重渲染
+      setPhase((prev) =>
+        prev.kind === next.kind &&
+        (prev.kind !== "race" || next.kind !== "race" || prev.day === next.day)
+          ? prev
+          : next,
+      );
+      setIsInitialized(true);
     };
 
-    // Calculate immediately
-    calculateTimeLeft();
-
-    // Then update every second
-    const interval = setInterval(calculateTimeLeft, 1000);
-
+    tick();
+    const interval = setInterval(tick, 1000);
     return () => clearInterval(interval);
   }, []);
+
+  // 比赛中 / 赛后面板显示的内容
+  const statusBadgeTop = phase.kind === "race" ? "RACE" : "SEASON";
+  const statusBadgeMain = phase.kind === "race" ? `DAY${phase.day}` : String(SEASON_YEAR);
+  const statusLabel =
+    phase.kind === "race"
+      ? RACE_SCHEDULE[phase.day]
+      : { zh: "赛季圆满结束", en: "Season Complete · See You Next Year" };
+  const bannerText =
+    phase.kind === "countdown" ? "NEXT RACE START IN"
+    : phase.kind === "race" ? "RACE IN PROGRESS"
+    : "SEASON FINISHED";
 
   const instagramRef = useRef<HTMLAnchorElement>(null);
   const douyinRef = useRef<HTMLAnchorElement>(null);
@@ -218,7 +246,7 @@ export default function Home() {
                          <div className="w-1.5 h-1.5 rounded-full bg-[#2CF06D]"></div>
                       </div>
                       <span className="text-gray-100 font-display font-medium tracking-[0.2em] text-[10px] md:text-[13px] uppercase italic drop-shadow-md">
-                        NEXT RACE START IN
+                        {bannerText}
                       </span>
                     </div>
                   </div>
@@ -295,67 +323,81 @@ export default function Home() {
                       <div className="w-2 h-1.5 bg-[#2CF06D] skew-x-[-20deg] rounded-[1px]"></div>
                   </div>
 
-                  {/* Content (Timers) */}
+                  {/* Content (Timers / Race Day) */}
                   <div className="skew-x-[20deg] flex items-center justify-center px-10 md:px-14">
-                    <div className={`flex items-center justify-center gap-6 md:gap-10 font-display transition-opacity duration-300 ${isInitialized ? 'opacity-100' : 'opacity-0'}`}>
+                    <div className={`flex items-center justify-center transition-opacity duration-300 ${isInitialized ? 'opacity-100' : 'opacity-0'}`}>
 
-                      {/* Days */}
-                      <div className="flex flex-col items-center w-[50px] md:w-[70px]">
-                        <span className="text-[38px] md:text-[58px] font-black leading-none text-[#151522] italic -tracking-wider drop-shadow-sm">
-                          {formatNumber(timeLeft.days)}
-                        </span>
-                        <span className="text-[9px] md:text-[11px] font-bold text-gray-500 mt-2 uppercase tracking-[0.2em] font-sans">
-                          DD
-                        </span>
-                      </div>
+                      {phase.kind === "countdown" ? (
+                        /* ── Pre-race countdown ── */
+                        <div className="flex items-center gap-6 md:gap-10 font-display">
+                          {/* Days */}
+                          <div className="flex flex-col items-center w-[50px] md:w-[70px]">
+                            <span className="text-[38px] md:text-[58px] font-black leading-none text-[#151522] italic -tracking-wider drop-shadow-sm">
+                              {formatNumber(timeLeft.days)}
+                            </span>
+                            <span className="text-[9px] md:text-[11px] font-bold text-gray-500 mt-2 uppercase tracking-[0.2em] font-sans">DD</span>
+                          </div>
+                          <div className="flex flex-col gap-2 items-center justify-center -mt-6">
+                            <div className="w-1.5 h-1.5 bg-[#2CF06D] skew-x-[-20deg] rounded-[1px] shadow-[0_0_5px_rgba(44,240,109,0.4)]"></div>
+                            <div className="w-1.5 h-1.5 bg-[#2CF06D] skew-x-[-20deg] rounded-[1px] shadow-[0_0_5px_rgba(44,240,109,0.4)]"></div>
+                          </div>
+                          {/* Hours */}
+                          <div className="flex flex-col items-center w-[50px] md:w-[70px]">
+                            <span className="text-[38px] md:text-[58px] font-black leading-none text-[#151522] italic -tracking-wider drop-shadow-sm">
+                              {formatNumber(timeLeft.hours)}
+                            </span>
+                            <span className="text-[9px] md:text-[11px] font-bold text-gray-500 mt-2 uppercase tracking-[0.2em] font-sans">HH</span>
+                          </div>
+                          <div className="flex flex-col gap-2 items-center justify-center -mt-6">
+                            <div className="w-1.5 h-1.5 bg-[#2CF06D] skew-x-[-20deg] rounded-[1px] shadow-[0_0_5px_rgba(44,240,109,0.4)]"></div>
+                            <div className="w-1.5 h-1.5 bg-[#2CF06D] skew-x-[-20deg] rounded-[1px] shadow-[0_0_5px_rgba(44,240,109,0.4)]"></div>
+                          </div>
+                          {/* Minutes */}
+                          <div className="flex flex-col items-center w-[50px] md:w-[70px]">
+                            <span className="text-[38px] md:text-[58px] font-black leading-none text-[#151522] italic -tracking-wider drop-shadow-sm">
+                              {formatNumber(timeLeft.minutes)}
+                            </span>
+                            <span className="text-[9px] md:text-[11px] font-bold text-gray-500 mt-2 uppercase tracking-[0.2em] font-sans">MM</span>
+                          </div>
+                          <div className="flex flex-col gap-2 items-center justify-center -mt-6">
+                            <div className="w-1.5 h-1.5 bg-[#2CF06D] skew-x-[-20deg] rounded-[1px] shadow-[0_0_5px_rgba(44,240,109,0.4)]"></div>
+                            <div className="w-1.5 h-1.5 bg-[#2CF06D] skew-x-[-20deg] rounded-[1px] shadow-[0_0_5px_rgba(44,240,109,0.4)]"></div>
+                          </div>
+                          {/* Seconds */}
+                          <div className="flex flex-col items-center w-[50px] md:w-[70px]">
+                            <span className="text-[38px] md:text-[58px] font-black leading-none text-[#151522] italic -tracking-wider drop-shadow-sm">
+                              {formatNumber(timeLeft.seconds)}
+                            </span>
+                            <span className="text-[9px] md:text-[11px] font-bold text-gray-500 mt-2 uppercase tracking-[0.2em] font-sans">SS</span>
+                          </div>
+                        </div>
+                      ) : (
+                        /* ── Race-day display ── */
+                        <div className="flex items-center gap-5 md:gap-8 font-display py-1">
+                          {/* DAY N badge */}
+                          <div className="flex flex-col items-center">
+                            <span className="text-[11px] md:text-[13px] font-bold text-gray-400 uppercase tracking-[0.25em] font-sans leading-none mb-1">
+                              {statusBadgeTop}
+                            </span>
+                            <span className="text-[42px] md:text-[62px] font-black leading-none text-[#151522] italic -tracking-wider drop-shadow-sm">
+                              {statusBadgeMain}
+                            </span>
+                          </div>
 
-                      {/* Colon Divider 1 */}
-                      <div className="flex flex-col gap-2 items-center justify-center -mt-6">
-                        <div className="w-1.5 h-1.5 bg-[#2CF06D] skew-x-[-20deg] rounded-[1px] shadow-[0_0_5px_rgba(44,240,109,0.4)]"></div>
-                        <div className="w-1.5 h-1.5 bg-[#2CF06D] skew-x-[-20deg] rounded-[1px] shadow-[0_0_5px_rgba(44,240,109,0.4)]"></div>
-                      </div>
+                          {/* Vertical divider */}
+                          <div className="w-[2px] h-12 md:h-16 bg-gradient-to-b from-[#2CF06D] to-[#9922EE] shadow-[0_0_8px_rgba(44,240,109,0.5)]"></div>
 
-                      {/* Hours */}
-                      <div className="flex flex-col items-center w-[50px] md:w-[70px]">
-                        <span className="text-[38px] md:text-[58px] font-black leading-none text-[#151522] italic -tracking-wider drop-shadow-sm">
-                          {formatNumber(timeLeft.hours)}
-                        </span>
-                        <span className="text-[9px] md:text-[11px] font-bold text-gray-500 mt-2 uppercase tracking-[0.2em] font-sans">
-                          HH
-                        </span>
-                      </div>
-
-                      {/* Colon Divider 2 */}
-                      <div className="flex flex-col gap-2 items-center justify-center -mt-6">
-                        <div className="w-1.5 h-1.5 bg-[#2CF06D] skew-x-[-20deg] rounded-[1px] shadow-[0_0_5px_rgba(44,240,109,0.4)]"></div>
-                        <div className="w-1.5 h-1.5 bg-[#2CF06D] skew-x-[-20deg] rounded-[1px] shadow-[0_0_5px_rgba(44,240,109,0.4)]"></div>
-                      </div>
-
-                      {/* Minutes */}
-                      <div className="flex flex-col items-center w-[50px] md:w-[70px]">
-                        <span className="text-[38px] md:text-[58px] font-black leading-none text-[#151522] italic -tracking-wider drop-shadow-sm">
-                          {formatNumber(timeLeft.minutes)}
-                        </span>
-                        <span className="text-[9px] md:text-[11px] font-bold text-gray-500 mt-2 uppercase tracking-[0.2em] font-sans">
-                          MM
-                        </span>
-                      </div>
-
-                      {/* Colon Divider 3 */}
-                      <div className="flex flex-col gap-2 items-center justify-center -mt-6">
-                        <div className="w-1.5 h-1.5 bg-[#2CF06D] skew-x-[-20deg] rounded-[1px] shadow-[0_0_5px_rgba(44,240,109,0.4)]"></div>
-                        <div className="w-1.5 h-1.5 bg-[#2CF06D] skew-x-[-20deg] rounded-[1px] shadow-[0_0_5px_rgba(44,240,109,0.4)]"></div>
-                      </div>
-
-                      {/* Seconds */}
-                      <div className="flex flex-col items-center w-[50px] md:w-[70px]">
-                        <span className="text-[38px] md:text-[58px] font-black leading-none text-[#151522] italic -tracking-wider drop-shadow-sm">
-                          {formatNumber(timeLeft.seconds)}
-                        </span>
-                        <span className="text-[9px] md:text-[11px] font-bold text-gray-500 mt-2 uppercase tracking-[0.2em] font-sans">
-                          SS
-                        </span>
-                      </div>
+                          {/* Event label */}
+                          <div className="flex flex-col items-start gap-1 max-w-[200px] md:max-w-[260px]">
+                            <span className="text-[#151522] font-display font-black italic text-[15px] md:text-[20px] leading-tight -tracking-wide">
+                              {statusLabel.zh}
+                            </span>
+                            <span className="text-gray-500 font-sans font-semibold text-[9px] md:text-[11px] uppercase tracking-[0.18em] leading-snug">
+                              {statusLabel.en}
+                            </span>
+                          </div>
+                        </div>
+                      )}
 
                     </div>
                   </div>
@@ -364,7 +406,7 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Fallback for Mobile context (Keep a smaller version for phone screens) */}
+          {/* Mobile countdown / race-day panel */}
           <div className="md:hidden relative z-10 w-fit -mt-2 cd-mob origin-top-left">
             <div className={`bg-white/95 backdrop-blur-xl text-aurora-black px-4 py-3 shadow-[0_10px_30px_rgba(30,9,106,0.15)] rounded-xl border-t border-r border-b border-white/40 overflow-hidden relative skew-x-[-10deg] max-w-fit mt-2 transition-opacity duration-300 ${isInitialized ? 'opacity-100' : 'opacity-0'}`}>
               <div className="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-[#2CF06D] to-[#9922EE]"></div>
@@ -376,54 +418,60 @@ export default function Home() {
                 <span className="text-sm font-sans font-black tracking-wider text-[#9922EE] uppercase">合肥FSC</span>
               </div>
 
-              <div className="flex items-center gap-3 font-display skew-x-[10deg] px-1">
-                {/* Days */}
-                <div className="flex flex-col items-center min-w-[32px]">
-                  <span className="text-2xl font-black leading-none text-[#151522] italic -tracking-wide">
-                    {formatNumber(timeLeft.days)}
-                  </span>
-                  <span className="text-[8px] font-bold text-gray-500 mt-1 uppercase tracking-widest font-sans">DD</span>
+              {phase.kind === "countdown" ? (
+                /* ── Mobile pre-race countdown ── */
+                <div className="flex items-center gap-3 font-display skew-x-[10deg] px-1">
+                  <div className="flex flex-col items-center min-w-[32px]">
+                    <span className="text-2xl font-black leading-none text-[#151522] italic -tracking-wide">{formatNumber(timeLeft.days)}</span>
+                    <span className="text-[8px] font-bold text-gray-500 mt-1 uppercase tracking-widest font-sans">DD</span>
+                  </div>
+                  <div className="flex flex-col gap-1 items-center justify-center -mt-2">
+                    <div className="w-1 h-1 bg-[#9922EE] skew-x-[-10deg]"></div>
+                    <div className="w-1 h-1 bg-[#9922EE] skew-x-[-10deg]"></div>
+                  </div>
+                  <div className="flex flex-col items-center min-w-[32px]">
+                    <span className="text-2xl font-black leading-none text-[#151522] italic -tracking-wide">{formatNumber(timeLeft.hours)}</span>
+                    <span className="text-[8px] font-bold text-gray-500 mt-1 uppercase tracking-widest font-sans">HH</span>
+                  </div>
+                  <div className="flex flex-col gap-1 items-center justify-center -mt-2">
+                    <div className="w-1 h-1 bg-[#9922EE] skew-x-[-10deg]"></div>
+                    <div className="w-1 h-1 bg-[#9922EE] skew-x-[-10deg]"></div>
+                  </div>
+                  <div className="flex flex-col items-center min-w-[32px]">
+                    <span className="text-2xl font-black leading-none text-[#151522] italic -tracking-wide">{formatNumber(timeLeft.minutes)}</span>
+                    <span className="text-[8px] font-bold text-gray-500 mt-1 uppercase tracking-widest font-sans">MM</span>
+                  </div>
+                  <div className="flex flex-col gap-1 items-center justify-center -mt-2">
+                    <div className="w-1 h-1 bg-[#9922EE] skew-x-[-10deg]"></div>
+                    <div className="w-1 h-1 bg-[#9922EE] skew-x-[-10deg]"></div>
+                  </div>
+                  <div className="flex flex-col items-center min-w-[32px]">
+                    <span className="text-2xl font-black leading-none text-[#151522] italic -tracking-wide">{formatNumber(timeLeft.seconds)}</span>
+                    <span className="text-[8px] font-bold text-gray-500 mt-1 uppercase tracking-widest font-sans">SS</span>
+                  </div>
                 </div>
-
-                <div className="flex flex-col gap-1 items-center justify-center -mt-2">
-                  <div className="w-1 h-1 bg-[#9922EE] skew-x-[-10deg]"></div>
-                  <div className="w-1 h-1 bg-[#9922EE] skew-x-[-10deg]"></div>
+              ) : (
+                /* ── Mobile race-day display ── */
+                <div className="flex items-center gap-3 skew-x-[10deg] px-1">
+                  <div className="flex flex-col items-end">
+                    <span className="text-[8px] font-bold text-gray-400 uppercase tracking-widest font-sans leading-none mb-0.5">
+                      {statusBadgeTop}
+                    </span>
+                    <span className="text-[28px] font-black leading-none text-[#151522] italic -tracking-wide font-display">
+                      {statusBadgeMain}
+                    </span>
+                  </div>
+                  <div className="w-[2px] h-9 bg-gradient-to-b from-[#2CF06D] to-[#9922EE]"></div>
+                  <div className="flex flex-col gap-0.5 max-w-[160px]">
+                    <span className="text-[13px] font-black italic leading-tight text-[#151522] font-display">
+                      {statusLabel.zh}
+                    </span>
+                    <span className="text-[8px] font-semibold text-gray-400 uppercase tracking-[0.12em] leading-snug font-sans">
+                      {statusLabel.en}
+                    </span>
+                  </div>
                 </div>
-
-                {/* Hours */}
-                <div className="flex flex-col items-center min-w-[32px]">
-                  <span className="text-2xl font-black leading-none text-[#151522] italic -tracking-wide">
-                    {formatNumber(timeLeft.hours)}
-                  </span>
-                  <span className="text-[8px] font-bold text-gray-500 mt-1 uppercase tracking-widest font-sans">HH</span>
-                </div>
-
-                <div className="flex flex-col gap-1 items-center justify-center -mt-2">
-                  <div className="w-1 h-1 bg-[#9922EE] skew-x-[-10deg]"></div>
-                  <div className="w-1 h-1 bg-[#9922EE] skew-x-[-10deg]"></div>
-                </div>
-
-                {/* Minutes */}
-                <div className="flex flex-col items-center min-w-[32px]">
-                  <span className="text-2xl font-black leading-none text-[#151522] italic -tracking-wide">
-                    {formatNumber(timeLeft.minutes)}
-                  </span>
-                  <span className="text-[8px] font-bold text-gray-500 mt-1 uppercase tracking-widest font-sans">MM</span>
-                </div>
-
-                <div className="flex flex-col gap-1 items-center justify-center -mt-2">
-                  <div className="w-1 h-1 bg-[#9922EE] skew-x-[-10deg]"></div>
-                  <div className="w-1 h-1 bg-[#9922EE] skew-x-[-10deg]"></div>
-                </div>
-
-                {/* Seconds */}
-                <div className="flex flex-col items-center min-w-[32px]">
-                  <span className="text-2xl font-black leading-none text-[#151522] italic -tracking-wide">
-                    {formatNumber(timeLeft.seconds)}
-                  </span>
-                  <span className="text-[8px] font-bold text-gray-500 mt-1 uppercase tracking-widest font-sans">SS</span>
-                </div>
-              </div>
+              )}
             </div>
           </div>
         </motion.div>

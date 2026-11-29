@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<style>
+  @page { size: 1400px 1560px; margin: 0; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root{
+    --violet:#5104F6;      /* 主色：取自封面标题紫 */
+    --deep:#3C29B4;        /* 深紫：渐变/压深 */
+    --night:#16063B;       /* 墨蓝：正文字色，取自封面"场"字 */
+    --green:#53B453;       /* 印刷绿：封面斜杠绿 */
+    --mint:#8FE06B;        /* 浅绿：小面积点缀 */
+    --mist:#EDE7FB;        /* 淡紫底 */
+    --paper:#FCFCFC;
+    --ground:#F4F2FA;
+    --line:#E3DDF5;
+    --gray:#6B6B7B;
+  }
+  body{
+    width:1400px; height:1560px; background:var(--ground);
+    font-family:"HarmonyOS Sans SC","Source Han Sans SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+    color:var(--night); -webkit-font-smoothing:antialiased;
+  }
+  .num{ font-family:"Bahnschrift","Roboto Condensed","Arial Narrow",sans-serif; font-stretch:80%; }
+  .cond{ font-family:"Bahnschrift SemiCondensed","Bahnschrift","Roboto Condensed","Impact",sans-serif; font-stretch:80%; }
+
+  /* ---------- 画布骨架 ---------- */
+  .sheet{ padding:44px 52px 40px; height:1560px; display:flex; flex-direction:column; }
+  .top{ display:flex; align-items:flex-end; justify-content:space-between; padding-bottom:24px; border-bottom:2px solid var(--night); }
+  .top .brand{ display:flex; align-items:center; gap:22px; }
+  .top .brand img{ height:38px; width:auto; display:block; }
+  .top .brand .bar{ width:2px; height:34px; background:var(--line); }
+  .top h1{ font-size:40px; font-weight:900; letter-spacing:-.5px; }
+  .top h1 em{ font-style:normal; color:var(--violet); }
+  .top .meta{ font-size:14px; color:var(--gray); letter-spacing:2px; text-transform:uppercase; }
+  .sections{ display:flex; gap:40px; flex:1; padding-top:26px; }
+
+  .artboard-col{ width:750px; flex:none; }
+  .notes{ width:506px; flex:none; display:flex; flex-direction:column; gap:16px; }
+
+  /* ---------- 规范栏 ---------- */
+  .note{
+    background:#fff; border-radius:4px; padding:16px 18px 16px;
+    box-shadow:0 0 0 1px var(--line);
+  }
+  .note-h{
+    display:flex; align-items:center; gap:8px; margin-bottom:12px;
+    font-size:12px; font-weight:800; letter-spacing:3px; color:var(--violet);
+  }
+  .note-h b{
+    font-family:"Bahnschrift SemiCondensed","Bahnschrift",sans-serif; font-size:12px;
+    background:var(--violet); color:#fff; padding:1px 6px; letter-spacing:1px; font-weight:700;
+  }
+  .note-h span{ color:#A9A3BC; letter-spacing:2px; font-weight:700; }
+
+  .sw{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .sw i{ display:block; height:42px; border-radius:2px; }
+  .sw .n{ font-size:11.5px; font-weight:700; margin-top:5px; }
+  .sw .h{ font-size:10.5px; color:#8B85A3; letter-spacing:.6px; font-family:"Bahnschrift","Consolas",monospace; }
+
+  table.ts{ width:100%; border-collapse:collapse; font-size:11.5px; }
+  table.ts th{
+    text-align:left; font-size:9.5px; letter-spacing:2px; color:#A9A3BC; font-weight:700;
+    padding:0 0 6px; border-bottom:1px solid var(--line);
+  }
+  table.ts td{ padding:5.5px 0; border-bottom:1px solid #F1EEF9; color:#3A3550; }
+  table.ts td:first-child{ font-weight:700; color:var(--night); }
+  table.ts td:nth-child(2){ font-family:"Bahnschrift",Consolas,monospace; color:#5B5473; }
+  table.ts td:nth-child(4){ font-family:"Bahnschrift",Consolas,monospace; font-size:10.5px; color:#7A7490; }
+  table.ts tr:last-child td{ border-bottom:none; }
+
+  .grids{ display:flex; flex-direction:column; gap:9px; }
+  .grow{ display:flex; align-items:center; gap:12px; }
+  .grow .bars{ flex:1; display:flex; gap:5px; }
+  .grow .bars u{
+    flex:1; display:block; height:26px; background:var(--mist); border-left:2px solid var(--violet);
+    text-decoration:none; position:relative;
+  }
+  .grow .bars u::after{
+    content:""; position:absolute; right:0; bottom:0; border-style:solid;
+    border-width:0 0 6px 6px; border-color:transparent transparent #fff transparent;
+  }
+  .grow .cap{ width:132px; font-size:11px; color:#5B5473; }
+  .grow .cap b{ display:block; font-size:11.5px; color:var(--night); margin-bottom:2px; }
+  .grow .cap span{ font-family:"Bahnschrift",Consolas,monospace; font-size:10.5px; color:#8B85A3; }
+
+  .rules{ list-style:none; display:flex; flex-direction:column; gap:8px; }
+  .rules li{ font-size:11.5px; line-height:1.6; color:#4A4560; padding-left:14px; position:relative; }
+  .rules li::before{
+    content:""; position:absolute; left:0; top:7px; width:6px; height:6px;
+    background:var(--violet); transform:rotate(45deg);
+  }
+  .rules li b{ color:var(--night); font-weight:800; }
+  .rules li.g::before{ background:var(--green); }
+
+  .artboard{
+    width:750px; background:var(--paper); border-radius:4px; padding-bottom:14px;
+    box-shadow:0 18px 40px -18px rgba(22,6,59,.28), 0 0 0 1px var(--line);
+    overflow:hidden; position:relative;
+  }
+  .pad{ padding:0 40px; }
+
+  /* ---------- 01 版头 ---------- */
+  .badge{ display:inline-block; position:relative; padding:11px 40px 13px 26px; margin-left:-26px; }
+  .badge::before{
+    content:""; position:absolute; inset:0; background:var(--violet);
+    clip-path:polygon(0 0,100% 0,89% 100%,0 100%);
+  }
+  .badge span{ position:relative; color:#fff; font-size:48px; font-weight:700; letter-spacing:3px; font-stretch:80%; }
+  .badge span b{ color:var(--mint); font-weight:700; }
+  .mast{ display:flex; align-items:center; gap:16px; margin-top:8px; }
+  .mast .cn{ font-size:46px; font-weight:900; letter-spacing:8px; }
+  .mast .en{ font-size:13px; letter-spacing:6px; color:var(--gray); font-weight:600; padding-top:10px; }
+  .mast .slashes{ margin-left:auto; display:flex; gap:5px; padding-bottom:14px; }
+  .mast .slashes i{ width:9px; height:22px; transform:skewX(-24deg); display:block; }
+
+  /* ---------- 02 主标题 ---------- */
+  .headline{ margin-top:22px; }
+  .headline .kicker{
+    display:inline-block; font-size:13px; letter-spacing:4px; font-weight:700; color:#fff; background:var(--night);
+    padding:5px 12px 6px; margin-bottom:12px;
+  }
+  .headline h2{ font-size:54px; line-height:1.24; font-weight:900; letter-spacing:-1px; }
+  .headline h2 u{ text-decoration:none; color:var(--violet); }
+
+  /* ---------- 03 副标题 + 导语 ---------- */
+  .sub{
+    margin-top:14px; display:flex; align-items:center; gap:12px;
+    font-size:17px; letter-spacing:4px; color:var(--deep); font-weight:700;
+  }
+  .sub::before{ content:""; width:26px; height:4px; background:var(--green); transform:skewX(-24deg); }
+  .lede{ margin-top:18px; font-size:19px; line-height:1.75; color:#3A3550; letter-spacing:.3px; }
+  .lede mark{ background:linear-gradient(transparent 58%, var(--mist) 58%); color:var(--violet); font-weight:700; }
+
+  .rule{ height:2px; background:var(--line); margin:26px 0 4px; position:relative; }
+  .rule::after{ content:""; position:absolute; right:0; top:-7px; width:64px; height:2px; background:var(--green); }
+
+  /* ---------- 04 时间轴条目 ---------- */
+  .tl{ position:relative; padding-top:16px; }
+  .tl::before{ content:""; position:absolute; left:92px; top:0; bottom:22px; width:1px; background:var(--line); }
+  .item{ position:relative; padding:0 0 26px 122px; }
+  .item .time{
+    position:absolute; left:0; top:-2px; width:70px; text-align:right;
+    font-size:26px; font-weight:700; color:var(--violet); letter-spacing:0;
+  }
+  .item .dot{
+    position:absolute; left:87px; top:9px; width:11px; height:11px; background:var(--paper);
+    border:2px solid var(--violet); transform:rotate(45deg);
+  }
+  .item.on .dot{ background:var(--violet); box-shadow:0 0 0 5px rgba(81,4,246,.14); }
+  .item h3{ font-size:21px; font-weight:800; letter-spacing:.5px; }
+  .item p{ margin-top:6px; font-size:16.5px; line-height:1.7; color:#4A4560; }
+
+  /* ---------- 05 图片容器 ---------- */
+  .figs{ margin-top:2px; display:grid; gap:8px; }
+  .figs.g2{ grid-template-columns:1fr 1fr; }
+  .fig{
+    position:relative; aspect-ratio:16/9; background:#F1EFF8; overflow:hidden;
+    clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%);
+  }
+  .fig::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--violet); }
+  .fig span{
+    position:absolute; left:16px; bottom:10px; font-size:11px; letter-spacing:3px; color:#8B85A3; font-weight:600;
+  }
+  .fig .tag{
+    position:absolute; right:0; top:0; background:var(--night); color:#fff;
+    font-size:10px; letter-spacing:2px; padding:4px 8px;
+  }
+
+  /* ---------- 06 明日预告 ---------- */
+  .next{
+    margin-top:26px; position:relative; padding:24px 34px 26px; color:#fff;
+    background:linear-gradient(100deg, var(--night) 0%, var(--deep) 62%, var(--violet) 100%);
+    clip-path:polygon(0 0,100% 0,100% calc(100% - 20px),calc(100% - 20px) 100%,0 100%);
+  }
+  .next .lbl{ display:flex; align-items:center; gap:8px; font-size:12px; letter-spacing:5px; color:var(--mint); font-weight:700; }
+  .next .lbl i{ width:8px; height:16px; background:var(--mint); transform:skewX(-24deg); display:block; }
+  .next h4{ margin-top:12px; font-size:30px; font-weight:900; letter-spacing:1px; }
+  .next h4 b{ color:var(--mint); font-stretch:80%; font-family:"Bahnschrift SemiCondensed","Bahnschrift",sans-serif; letter-spacing:2px; }
+  .next p{ margin-top:8px; font-size:15px; letter-spacing:.5px; color:rgba(255,255,255,.78); }
+
+  /* ---------- 07 页脚 ---------- */
+  .foot{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 0 0; margin-top:24px; border-top:1px solid var(--line);
+    font-size:11px; letter-spacing:3px; color:#8B85A3; font-weight:600;
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <div class="top">
+    <div class="brand">
+      <img src="aurora-logo.webp" alt="AURORA Racing" />
+      <div class="bar"></div>
+      <h1>公众号排版规范</h1>
+    </div>
+    <div class="meta">Daily Post System / v1.0</div>
+  </div>
+
+  <div class="sections">
+    <!-- ================= 样张 ================= -->
+    <div class="artboard-col">
+      <div class="artboard">
+
+        <div class="pad">
+          <!-- 01 版头 -->
+          <div class="badge" style="margin-top:26px">
+            <span class="cond"><b>DAY</b> 01/06</span>
+          </div>
+          <div class="mast">
+            <div class="cn">赛场日记</div>
+            <div class="en">RACE DIARY</div>
+            <div class="slashes">
+              <i style="background:var(--violet)"></i>
+              <i style="background:var(--deep)"></i>
+              <i style="background:var(--green)"></i>
+            </div>
+          </div>
+
+          <!-- 02 主标题 -->
+          <div class="headline">
+            <div class="kicker">DAY 01 / TEAM REGISTRATION</div>
+            <h2>抵达，<u>然后开始</u></h2>
+          </div>
+
+          <!-- 03 副标题 + 导语 -->
+          <div class="sub">车队注册 · SCRUTINEERING</div>
+          <div class="lede">
+            清晨 5 点装车出发，抵达赛场的第 7 个小时，<mark>我们找到了属于 AURORA 的车位</mark>。今天的任务只有一个：把所有东西准备成能上场的状态。
+          </div>
+
+          <div class="rule"></div>
+
+          <!-- 04 时间轴 -->
+          <div class="tl">
+            <div class="item on">
+              <div class="time num">05:00</div>
+              <div class="dot"></div>
+              <h3>装车出发</h3>
+              <p>7 人 + 1 台整车 + 3 个工具箱，深圳坪山出发，全程 386 km。</p>
+            </div>
+
+            <div class="item">
+              <div class="time num">08:30</div>
+              <div class="dot"></div>
+              <h3>抵达赛场 · 物资卸载</h3>
+              <p>交接 Paddock 区域，搭建帐篷与充电工位。</p>
+            </div>
+
+            <div class="item">
+              <div class="time num">10:15</div>
+              <div class="dot"></div>
+              <h3>车队注册</h3>
+              <p>提交车检文件、领取号码牌，完成第一阶段审核。</p>
+            </div>
+
+            <div class="item" style="padding-bottom:18px">
+              <div class="time num">14:00</div>
+              <div class="dot"></div>
+              <h3>整车检查</h3>
+              <p>底盘、制动、高压系统逐项确认，为明天的电池箱检查做准备。</p>
+              <div class="figs g2" style="margin-top:14px">
+                <div class="fig"><span>16:9 · 371×209</span></div>
+                <div class="fig"><span>16:9 · 371×209</span><div class="tag">FIG.02</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pad">
+          <!-- 06 明日预告 -->
+          <div class="next">
+            <div class="lbl"><i></i>NEXT UP · 明日预告</div>
+            <h4><b>DAY 02</b>　电池箱检查</h4>
+            <p>08:30 集合于充电工位 · 关注高压安全流程与首轮电检结果</p>
+          </div>
+
+          <!-- 07 页脚 -->
+          <div class="foot">
+            <span>AURORA RACING · SHENZHEN TECHNOLOGY UNIVERSITY</span>
+            <span class="num">FSEC 2026</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <div class="notes">
+
+      <div class="note">
+        <div class="note-h"><b>01</b> 色板 <span>PALETTE</span></div>
+        <div class="sw">
+          <div><i style="background:#5104F6"></i><div class="n">赛道紫</div><div class="h">#5104F6</div></div>
+          <div><i style="background:#3C29B4"></i><div class="n">深紫</div><div class="h">#3C29B4</div></div>
+          <div><i style="background:#16063B"></i><div class="n">墨蓝</div><div class="h">#16063B</div></div>
+          <div><i style="background:#53B453"></i><div class="n">赛道绿</div><div class="h">#53B453</div></div>
+          <div><i style="background:#8FE06B"></i><div class="n">荧光绿</div><div class="h">#8FE06B</div></div>
+          <div><i style="background:#EDE7FB"></i><div class="n">淡紫底</div><div class="h">#EDE7FB</div></div>
+        </div>
+      </div>
+
+      <div class="note">
+        <div class="note-h"><b>02</b> 字号与字重 <span>TYPE SCALE · 公众号 1x</span></div>
+        <table class="ts">
+          <tr><th>层级</th><th>字号/行高</th><th>字重</th><th>颜色</th></tr>
+          <tr><td>版头 DAY 徽标</td><td>26 / 32</td><td>700 Bahnschrift</td><td>白 + 荧光绿</td></tr>
+          <tr><td>「赛场日记」字样</td><td>24 / 32</td><td>900 字距 4</td><td>墨蓝</td></tr>
+          <tr><td>主标题</td><td>22 / 30</td><td>900 字距 -0.5</td><td>墨蓝 + 紫强调</td></tr>
+          <tr><td>kicker 标签</td><td>11 / 16</td><td>700 字距 2</td><td>白 on 墨蓝</td></tr>
+          <tr><td>副标题</td><td>13 / 20</td><td>700 字距 2</td><td>深紫</td></tr>
+          <tr><td>导语正文</td><td>15 / 26</td><td>400</td><td>#3A3550</td></tr>
+          <tr><td>时间轴 · 时间</td><td>17 / 22</td><td>700 Bahnschrift</td><td>赛道紫</td></tr>
+          <tr><td>时间轴 · 小标题</td><td>16 / 22</td><td>800</td><td>墨蓝</td></tr>
+          <tr><td>时间轴 · 说明</td><td>14 / 23</td><td>400</td><td>#4A4560</td></tr>
+          <tr><td>明日预告标题</td><td>18 / 26</td><td>900</td><td>白 + 绿 DAY 号</td></tr>
+          <tr><td>页脚</td><td>9 / 12</td><td>600 字距 2</td><td>#8B85A3</td></tr>
+        </table>
+      </div>
+
+      <div class="note">
+        <div class="note-h"><b>03</b> 图片网格 <span>IMAGE GRID · 16:9</span></div>
+        <div class="grids">
+          <div class="grow">
+            <div class="bars"><u></u></div>
+            <div class="cap"><b>单图通栏</b><span>670 × 377</span></div>
+          </div>
+          <div class="grow">
+            <div class="bars"><u></u><u></u></div>
+            <div class="cap"><b>双图并排</b><span>331 × 186 · 间距 8</span></div>
+          </div>
+          <div class="grow">
+            <div class="bars"><u></u><u></u><u></u></div>
+            <div class="cap"><b>三图并排</b><span>218 × 123 · 间距 8</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="note">
+        <div class="note-h"><b>04</b> 组件规则 <span>RULES</span></div>
+        <ul class="rules">
+          <li><b>版头</b>固定在最顶部，只改 <b>DAY 0N/06</b> 的数字；紫色平行四边形左侧出血到画布边缘，右侧斜切 11°。</li>
+          <li><b>主标题</b>一行不超过 12 字，用紫色 <b>强调后半句</b>，不要整句变色；kicker 只写「DAY 0N / 英文赛程名」。</li>
+          <li><b>时间轴</b>每条 = 时间（左，等宽）+ 菱形节点 + 标题/一句说明；节点用 45° 菱形而非圆点，当前节点实心，其余空心。</li>
+          <li><b>图片</b>统一 16:9 裁切，左侧 2px 紫边 + 右下角 6px 斜切；说明文字压在图上左下角。</li>
+          <li class="g"><b>明日预告</b>整篇唯一深色块，作为视觉落点；绿色只出现在斜杠、DAY 号、NEXT UP 三处，不做大面积填充。</li>
+          <li class="g"><b>禁止</b>圆角胶囊、阴影、多种强调色混用；全场只用紫 + 墨蓝 + 绿三系，灰阶只用于辅助信息。</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

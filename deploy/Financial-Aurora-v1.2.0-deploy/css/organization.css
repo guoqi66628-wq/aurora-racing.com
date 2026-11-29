@@ -1,0 +1,19 @@
+.organization-accounts{position:relative}
+.organization-switcher{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid #ffffffc2;border-radius:8px;background:#ffffff68;color:#6f497e;font:inherit;white-space:nowrap}
+.organization-switcher b{font-weight:550;font-size:13px}
+.organization-switcher svg{width:14px;height:14px;transition:transform .16s}
+.organization-switcher[aria-expanded=true] svg{transform:rotate(180deg)}
+.topbar:has(.organization-switcher[aria-expanded=true]){position:relative;z-index:40}
+.organization-menu[hidden],.organization-menu-error[hidden]{display:none!important}
+.organization-menu{position:absolute;top:calc(100% + 7px);left:0;z-index:10;width:max-content;min-width:235px;max-width:calc(100vw - 30px);padding:6px;border:1px solid #e8dfef;border-radius:14px;background:#fffdff;box-shadow:0 12px 36px #45275626}
+.organization-menu-heading{padding:8px 10px 6px;color:#756881;font-size:11px;font-weight:550}
+.organization-menu button{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:11px 10px;border-radius:8px;color:#383048;font:inherit;font-size:13px;text-align:left}
+.organization-menu button:hover,.organization-menu button:focus-visible,.organization-menu button[aria-checked=true]{background:#f2ecf7;color:#642f7e}
+.organization-menu .organization-check{color:#74328c;font-weight:700}
+.organization-menu-error{padding:6px 10px;color:#9c4054;font-size:12px}
+.organization-annual{font-size:10px;color:#8a7998;font-weight:400;white-space:nowrap;margin-left:12px}
+html:not([data-organization=studio]) .glass-app #glassBalance{font-size:clamp(24px,3vw,44px)}
+html:not([data-organization=studio]) .glass-app #home .glass-orbit strong{font-size:clamp(19px,1.65vw,29px)}
+@media(max-width:1100px){.organization-annual{margin-left:6px;font-size:9px}}
+@media(max-width:540px){.organization-switcher{max-width:145px;padding:4px 8px}.organization-switcher b{overflow:hidden;text-overflow:ellipsis;font-size:11px}.organization-annual{font-size:9px}.glass-overview-head{flex-wrap:wrap;gap:3px}html:not([data-organization=studio]) .glass-app #home .glass-orbit strong{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.organization-switcher svg{transition:none}}

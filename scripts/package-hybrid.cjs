@@ -24,10 +24,36 @@ const { execSync } = require('child_process');
 
 const distDir = path.join(__dirname, '../dist');
 const buildDir = path.join(__dirname, '../build');
-const timestamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+const timestamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..+$/, '').replace('T', '-');
 const outputName = `aurora-hybrid-${timestamp}`;
 const outputDir = path.join(buildDir, outputName);
 const zipPath = path.join(buildDir, `${outputName}.zip`);
+
+function makeHybridHtml(html) {
+  const cdnMatch = html.match(/<meta\s+name="aurora-cdn-base"\s+content="([^"]*)"\s*\/?\s*>/);
+  if (!cdnMatch || !/^https:\/\/[A-Za-z0-9.-]+(?::\d+)?\/?$/.test(cdnMatch[1])) {
+    throw new Error('构建产物缺少有效的 HTTPS CDN 地址，请检查 VITE_CDN_URL。');
+  }
+  const cdn = cdnMatch[1].replace(/\/$/, '');
+  let scripts = 0;
+  let styles = 0;
+
+  // A module script's error event includes failures in its static import graph.
+  // Insert a new local module on failure; changing src on an existing script does not rerun it.
+  html = html.replace(/<script\s+type="module"\s+crossorigin\s+src="(\/assets\/[^"]+\.js)"\s*><\/script>/g, (_tag, local) => {
+    scripts++;
+    if (!fs.existsSync(path.join(distDir, local.slice(1)))) throw new Error(`缺少入口文件：${local}`);
+    return `<script type="module" crossorigin src="${cdn}${local}" onerror="this.onerror=null;const s=document.createElement('script');s.type='module';s.src='${local}';document.head.appendChild(s)"></script>`;
+  });
+  html = html.replace(/<link\s+rel="modulepreload"\s+crossorigin\s+href="\/assets\/[^"\s]+"\s*\/?\s*>/g, '');
+  html = html.replace(/<link\s+rel="stylesheet"\s+crossorigin\s+href="(\/assets\/[^"]+\.css)"\s*\/?\s*>/g, (_tag, local) => {
+    styles++;
+    if (!fs.existsSync(path.join(distDir, local.slice(1)))) throw new Error(`缺少样式文件：${local}`);
+    return `<link rel="stylesheet" crossorigin href="${cdn}${local}" onerror="this.onerror=null;this.href='${local}'">`;
+  });
+  if (scripts !== 1 || styles === 0) throw new Error(`无法识别主站资源引用（入口 ${scripts}，样式 ${styles}）；停止打包。`);
+  return html;
+}
 
 function packageHybrid() {
   console.log('\n🔧 打包主站 - 混合部署方案（推荐）\n');
@@ -42,6 +68,9 @@ function packageHybrid() {
   if (!fs.existsSync(buildDir)) {
     fs.mkdirSync(buildDir, { recursive: true });
   }
+  if (fs.existsSync(outputDir) || fs.existsSync(zipPath)) {
+    throw new Error(`输出路径已存在，请稍后重试：${outputName}`);
+  }
   if (!fs.existsSync(outputDir)) {
     fs.mkdirSync(outputDir, { recursive: true });
   }
@@ -50,8 +79,9 @@ function packageHybrid() {
   // 3. 复制 index.html
   const indexHtml = path.join(distDir, 'index.html');
   if (fs.existsSync(indexHtml)) {
-    fs.copyFileSync(indexHtml, path.join(outputDir, 'index.html'));
-    const size = fs.statSync(indexHtml).size;
+    const html = makeHybridHtml(fs.readFileSync(indexHtml, 'utf8'));
+    fs.writeFileSync(path.join(outputDir, 'index.html'), html, 'utf8');
+    const size = Buffer.byteLength(html);
     console.log(`   ✅ index.html (${(size / 1024).toFixed(1)} KB)`);
   } else {
     console.error('   ❌ 找不到 index.html');
@@ -132,26 +162,16 @@ ${outputName}/
    - 复制 \`assets/\` 文件夹到网站根目录（覆盖旧版本）
 
 3. **验证 CDN**
-   - 确保 CDN 已同步最新的 assets（运行 \`npm run deploy:dist\`）
+   - 发布前运行 \`npm run deploy:dist\`，并确认本次 JS/CSS 在 CDN 可访问
    - 访问网站，检查资源加载
 
 ### 工作原理
 
-**HTML 中的资源引用：**
-
-\`\`\`html
-<!-- 1. 优先从 CDN 加载（99% 情况） -->
-<script src="https://cdn.aurora-racing.com/assets/index-xxx.js"></script>
-
-<!-- 2. CDN 失败时自动降级到服务器 -->
-<script>
-  // 浏览器会在 CDN 加载失败时自动回退到本地 /assets/
-</script>
-\`\`\`
+HTML 中的入口模块和样式优先从 CDN 加载；模块或其静态依赖加载失败时重新加载本地入口，样式失败时切换到本地样式。玻璃效果的延迟模块失败时也会尝试本地文件。图片和字体没有本地降级。
 
 ### 优势
 
-✅ **高可用性** - CDN 故障时自动使用服务器版本
+✅ **脚本和样式降级** - 加载失败时尝试服务器版本；图片和字体仍依赖 CDN
 ✅ **快速加载** - 优先使用 CDN 边缘节点
 ✅ **节省带宽** - 图片/字体完全走 CDN，服务器只处理少量 JS/CSS 降级请求
 ✅ **部署简便** - 打包约 500 KB，比完整包（21 MB）小得多
@@ -169,7 +189,7 @@ ${outputName}/
 # 1. 本地构建
 npm run build
 
-# 2. 同步 CDN（如有 JS/CSS/图片修改）
+# 2. 同步 CDN（图片更新时另运行 npm run deploy:assets）
 npm run deploy:dist
 
 # 3. 打包混合部署包
@@ -235,6 +255,7 @@ npm run package:hybrid
     console.error('\n❌ 创建压缩包失败:', error.message);
     console.log(`\n✅ 文件已准备在: build/${outputName}/`);
     console.log(`   可以手动压缩该目录上传\n`);
+    process.exitCode = 1;
   }
 }
 

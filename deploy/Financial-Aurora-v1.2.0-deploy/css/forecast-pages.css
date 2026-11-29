@@ -1,0 +1,19 @@
+/* Annual company tables share the existing glass workspace palette. */
+html[data-organization=tech] .forecast-table th:not(:first-child),html[data-organization=tech] .forecast-table td:not(:first-child){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+html[data-organization=tech] .forecast-table th:first-child,html[data-organization=tech] .forecast-table td:first-child{min-width:205px;max-width:430px;white-space:normal}
+html[data-organization=tech] .forecast-table .forecast-current{color:#642b7b;font-weight:600;background:#eee6f442}
+html[data-organization=tech] .forecast-table .forecast-total td{font-weight:600;color:#40314f}
+html[data-organization=tech] .forecast-table .negative{color:#a64c6b}
+html[data-organization=tech] .forecast-details{border-top:1px solid #d9d9e65e;margin-top:14px;padding-top:14px}
+html[data-organization=tech] .forecast-details summary{cursor:pointer;color:#6c497c;padding:4px 0 12px;font-size:12px;font-weight:500}
+html[data-organization=tech] .forecast-details[open] summary{margin-bottom:8px}
+html[data-organization=tech] .forecast-focus-list .suite-state{gap:18px;flex-wrap:wrap}
+html[data-organization=tech] .forecast-focus-list .suite-state>span{flex:1;min-width:120px}
+html[data-organization=tech] .forecast-focus-list .suite-state>strong{font-variant-numeric:tabular-nums}
+html[data-organization=tech] .forecast-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+html[data-organization=tech] .forecast-flow button{position:relative;text-align:left;color:#554163;border:1px solid #e4d9ee;background:linear-gradient(130deg,#fff,#f3edf9aa);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;cursor:pointer;font:inherit;transition:transform .2s,box-shadow .2s}
+html[data-organization=tech] .forecast-flow button:hover{transform:translateY(-2px);box-shadow:0 8px 20px #65277c12}
+html[data-organization=tech] .forecast-flow small{color:#a392b0;letter-spacing:1.5px;font-size:10px}
+html[data-organization=tech] .forecast-flow strong{font-size:19px;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+@media(max-width:900px){html[data-organization=tech] .forecast-flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){html[data-organization=tech] .forecast-flow{gap:8px}html[data-organization=tech] .forecast-flow button{padding:12px}html[data-organization=tech] .forecast-flow strong{font-size:15px}html[data-organization=tech] .forecast-table th:first-child,html[data-organization=tech] .forecast-table td:first-child{min-width:165px}}

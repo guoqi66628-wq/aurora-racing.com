@@ -1,0 +1,61 @@
+/* Investor briefing: an at-a-glance card, with a full-viewport mode for the meeting room. */
+#investmentBrief,#investorDisplay{font-family:inherit;font-variant-numeric:tabular-nums}
+#investmentBrief{padding:clamp(15px,1.15vw,23px);border-radius:20px;color:#fcf9ff;background:radial-gradient(ellipse at 100% 0%,#744e97 0%,transparent 65%),linear-gradient(125deg,#332540,#493159);box-shadow:0 12px 28px #51366623}
+#investmentBrief header,#investmentBrief .ip-preview-rows>div,#investmentBrief .ip-preview-total,.ip-header,.ip-title,.ip-reserve,.ip-tools,.ip-foot,.ip-detail li>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#investmentBrief h2{font-size:clamp(15px,1.1vw,22px);line-height:1.35;margin:0;color:inherit}
+#investmentBrief header>span{font-size:11px;color:#e1d5ec}
+#investmentBrief .ip-preview-total{margin:14px 0 8px;align-items:baseline}
+#investmentBrief .ip-preview-total span{font-size:12px;color:#eee6f4}
+#investmentBrief .ip-preview-total strong{font-size:clamp(22px,1.7vw,34px);line-height:1;font-weight:650}
+#investmentBrief .ip-preview-total small{font-size:12px;margin-left:4px}
+#investmentBrief .ip-stack{overflow:hidden;display:flex;gap:2px;height:6px;border-radius:9px;margin:10px 0}
+#investmentBrief .ip-preview-rows>div{gap:6px;color:#f3eff7;font-size:clamp(12px,.9vw,16px);line-height:1.75}
+#investmentBrief .ip-preview-rows i{width:7px;height:7px;border-radius:50%}
+#investmentBrief .ip-preview-rows span{flex:1}
+#investmentBrief .ip-preview-rows b{font-weight:550}
+#investmentBrief .ip-launch{width:100%;border-radius:10px;background:#ffffff16;color:white;border:1px solid #ffffff4a;padding:7px 10px;display:flex;align-items:center;justify-content:center;gap:9px;margin-top:10px;font-size:14px;font-weight:650;cursor:pointer}
+#investmentBrief .ip-launch:hover{background:#ffffff28}
+#investorDisplay{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;margin:0;padding:0;border:0;border-radius:0;color:#faf7ff;background:radial-gradient(ellipse at 90% -12%,#49325f,transparent 53%),#17151e;overflow:auto;overscroll-behavior:contain}
+#investorDisplay:not([open]){display:none}
+#investorDisplay::backdrop{background:#17151e}
+#investorDisplay *{box-sizing:border-box}
+#investorDisplay button{cursor:pointer}
+.ip-screen{width:min(100%,2100px);min-height:100%;margin:auto;padding:clamp(20px,3.4vh,56px) clamp(24px,4.3vw,90px);display:flex;flex-direction:column;gap:clamp(16px,2.5vh,38px)}
+.ip-header h2{font-size:clamp(27px,3.2vw,66px);color:inherit;line-height:1.15;letter-spacing:-.045em;margin:8px 0 0}
+.ip-org{display:flex;align-items:center;gap:10px;color:#ded1ef;font-size:clamp(14px,1.2vw,25px);letter-spacing:.07em}
+.ip-org i{width:10px;height:10px;background:#bb9df1;box-shadow:0 0 12px #ad82e77a;border-radius:100%}
+.ip-tools{flex-wrap:wrap;justify-content:flex-end;gap:12px}
+.ip-period{display:flex;gap:4px;border:1px solid #ffffff26;background:#24202d;padding:4px;border-radius:12px}
+.ip-period button,.ip-close{border:0;border-radius:8px;background:transparent;color:#dfd8e7;padding:8px 14px;font-size:clamp(13px,1vw,21px);font-weight:550}
+.ip-period button[aria-pressed=true]{background:#e8dbf6;color:#3d2852}
+.ip-close{border:1px solid #ffffff4a}
+.ip-board{display:flex;flex-direction:column;flex:1;gap:clamp(14px,2.6vh,38px)}
+.ip-bridge{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.05vw,22px)}
+.ip-metric,.ip-detail>section,.ip-detail>aside{border:1px solid #ffffff24;border-radius:clamp(12px,1.2vw,24px);background:#ffffff06}
+.ip-metric{padding:clamp(12px,1.35vw,29px);display:flex;align-items:flex-start;justify-content:center;gap:4px;flex-direction:column}
+.ip-metric span,.ip-balance span,.ip-detail .ip-title span,.ip-reserve span{font-size:clamp(14px,1.2vw,25px);color:#d5cdde}
+.ip-metric strong{font-size:clamp(26px,3.3vw,70px);font-weight:650;line-height:1.1;letter-spacing:-.04em}
+.ip-ending{background:#b699f223;border-color:#ba9aec80}
+.ip-ending strong{color:#dfc9ff}
+.ip-detail{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(12px,1.4vw,28px);flex:1}
+.ip-detail>section,.ip-detail>aside{padding:clamp(16px,1.8vw,38px);display:flex;flex-direction:column;min-width:0}
+.ip-title h3{font-size:clamp(18px,1.65vw,35px);letter-spacing:-.03em;color:inherit;margin:0}
+.ip-detail ol{list-style:none;flex:1;display:flex;flex-direction:column;justify-content:space-around;padding:0;margin:clamp(12px,1.7vh,25px) 0 0;gap:clamp(6px,1.3vh,18px)}
+.ip-detail li{list-style:none;font-size:clamp(15px,1.3vw,29px)}
+.ip-detail li strong{font-weight:600}
+.ip-track{height:clamp(5px,.7vh,10px);width:100%;background:#ffffff11;border-radius:6px;overflow:hidden;margin-top:5px}
+.ip-track i{display:block;height:100%;border-radius:inherit;min-width:2px}
+.ip-detail>aside{background:radial-gradient(ellipse at 80% 20%,#70518966,transparent 85%),#2c2236}
+.ip-balance{display:flex;flex:1;flex-direction:column;justify-content:center;align-items:flex-start;padding:20px 0}
+.ip-balance strong{color:#f3e5ff;font-size:clamp(43px,5.5vw,118px);font-weight:630;line-height:1.14;letter-spacing:-.06em}
+.ip-reserve{align-items:baseline;border-top:1px solid #ffffff26;padding-top:clamp(10px,1.6vh,24px)}
+.ip-reserve strong{font-size:clamp(16px,1.5vw,30px);white-space:nowrap}
+.ip-detail aside p,.ip-foot,.ip-round{font-size:clamp(12px,.95vw,21px);color:#d4c9dd;line-height:1.5}
+.ip-detail aside p{margin:4px 0 0}
+.ip-foot{flex-wrap:wrap;gap:4px 14px}
+@media(max-width:760px){
+  .ip-screen{padding:18px 14px;gap:14px}.ip-header{align-items:flex-start;flex-wrap:wrap}.ip-tools{gap:5px}.ip-period button,.ip-close{padding:7px 10px}.ip-bridge{grid-template-columns:repeat(2,minmax(0,1fr))}.ip-detail{grid-template-columns:1fr}.ip-balance{padding:12px 0}.ip-foot{display:grid}.ip-round{margin-top:6px}
+}
+@media(min-width:761px) and (max-height:680px){
+  .ip-screen{padding:13px 3vw;gap:12px}.ip-board{gap:10px}.ip-detail>section,.ip-detail>aside,.ip-metric{padding:12px 16px}.ip-detail ol{gap:4px;margin-top:5px}.ip-header h2{font-size:30px}.ip-balance{padding:8px 0}
+}
