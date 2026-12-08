@@ -25,6 +25,8 @@ npm run preview
 
 静态资源与网站文件通过不同链路发布。同步资源需配置凭证，可先使用 `npm run deploy:assets:dry` 预览，再由维护者执行同步。`npm run verify:assets` 只能核验它从构建产物中识别出的 CDN 路径；动态拼接的故事图片等还需单独核对。部署网站后检查首页、赛事成绩、图片、导航和 `sitemap.xml`。完整操作与回滚注意事项见 [AGENT.md 发布流程](../AGENT.md#14-上线流程)。
 
+国内和境外 CDN 资源需分别同步与验证，具体步骤见 [七牛云与 Vercel 静态资源同步指南](Vercel资源同步维护指南.md)。七牛同步命令不会自动更新 Vercel。
+
 ## 玻璃效果
 
 配置集中在 `src/lib/liquidGlass.ts`，接入逻辑在 `src/hooks/useLiquidGlass.ts`。赛车参数和成绩条在桌面支持的浏览器启用折射；成绩条保留模糊以保证可读性。移动端和不支持的环境使用备用效果。修改时检查初始化、切换、窗口缩放和文字可读性；性能与兼容性约定见 [AGENT.md 玻璃效果守则](../AGENT.md#101-液态玻璃真实折射守则)。

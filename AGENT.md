@@ -319,6 +319,8 @@ npm run build
 图片等静态资源托管在七牛 OSS，通过 `cdn.aurora-racing.com` 加速分发；
 `dist/` 中的 HTML/JS/CSS 仍上传到宝塔面板。两者是独立的两条链路。
 
+CDN 使用国内与境外线路；资源更新还需按照 [七牛云与 Vercel 静态资源同步指南](docs/Vercel资源同步维护指南.md) 检查并同步对应的 Vercel 资源项目。现有七牛同步命令不会自动更新 Vercel；应分别核验两端结果。
+
 **首次配置**：复制凭证模板并填入七牛密钥（`.env.deploy` 已被 git 忽略，切勿提交）。
 
 ```bash
