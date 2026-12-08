@@ -89,18 +89,18 @@ PID 和下一次执行时间是当时的快照，不是固定配置。第一轮�
 
 服务器侧已经完成认证、数据打开、分享返回和三人共用的用户验收。此前核心认证测试在服务器上通过真实 htpasswd 校验。本地测试不能替代所有格式、长时间负载或首轮线上清理验证。
 
-历史合成压测摘要保存在 [256 列结果](phase1-evidence/lowmem-256-columns.json) 和 [557 列结果](phase1-evidence/lowmem-557-columns.json)。557 列、123,300 行、524 MiB 数值矩阵案例中，Windows 工作集峰值从 1162.2 MiB 降至 621.5 MiB，数值及页面哈希一致。这些是合成数据测量，不能作为 Linux cgroup 峰值保证。
+历史合成压测摘要保存在 [256 列结果](../phase1-evidence/lowmem-256-columns.json) 和 [557 列结果](../phase1-evidence/lowmem-557-columns.json)。557 列、123,300 行、524 MiB 数值矩阵案例中，Windows 工作集峰值从 1162.2 MiB 降至 621.5 MiB，数值及页面哈希一致。这些是合成数据测量，不能作为 Linux cgroup 峰值保证。
 
 此前完整上游回归在原版和适配版都存在相同的 Windows/缺失真实样本失败及跳过，未声称全量上游测试通过。当前收尾仅清理与记录，没有修改业务代码，没有重新发布官网或服务器，也没有重新做浏览器视觉验收。
 
 ## 6. 本地清理记录
 
-本次仅清理本地项目，共删除 **90 个文件、364,978,629 字节（约 348.07 MiB）**。逐项清单见 [cleanup-manifest.json](phase1-evidence/cleanup-manifest.json)。
+本次仅清理本地项目，共删除 **90 个文件、364,978,629 字节（约 348.07 MiB）**。逐项清单见 [cleanup-manifest.json](../phase1-evidence/cleanup-manifest.json)。
 
 - 删除两批合成压测 CSV、生成页面及临时输出；保留小型 JSON 测量摘要。
 - 删除重复解压的登录、认证、分享、低内存和清理部署目录，以及已被固定版本源码替代的零散参考 Python 文件。
 - 删除旧 512 MiB 低内存压缩包 `build/i3pro-lowmem.zip`；保留 576 MiB 回退归档和当前清理升级包。
-- 删除 `.glass-shots/` 调参截图、根目录旧 `dist.zip` / `dist.tar.gz` 和两份过期本地 Lighthouse 完整报告；历史性能评分摘要见 [lighthouse-summary.json](phase1-evidence/lighthouse-summary.json)。它们不是当前线上性能评分。
+- 删除 `.glass-shots/` 调参截图、根目录旧 `dist.zip` / `dist.tar.gz` 和两份过期本地 Lighthouse 完整报告；历史性能评分摘要见 [lighthouse-summary.json](../phase1-evidence/lighthouse-summary.json)。它们不是当前线上性能评分。
 - `.gitignore` 补充旧构建压缩包、根目录 Lighthouse 原始报告和 Python 缓存规则。
 
 保留源码、静态资源、测试、正式调试 HTML、专项文档、依赖目录、当前 `dist/`、已交付部署压缩包、固定版本 i3pro 参考源码及上游回归日志。保留 `.env.deploy` 等本地环境配置，未读取或记录其中的密钥。没有清理服务器数据、备份、日志或服务文件。

@@ -77,8 +77,9 @@
       <div>→ Save Data: ${navigator.connection?.saveData || false}</div>
     `;
 
-    // Try to load hyalite from dist
+    // Load the current engine through the Vite development server.
     try {
+      await import('/src/vendor/hyalite.js');
       // Check if Hyalite is already loaded
       if (window.Hyalite) {
         const supported = window.Hyalite.supported();

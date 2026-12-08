@@ -24,21 +24,46 @@ export function useLiquidGlass(
     let cancelled = false;
     let cleanup: (() => void) | null = null;
     let generation = 0;
+    let revealFrame = 0;
+    let revealTimer = 0;
     const desktop = window.matchMedia(`(min-width: ${GLASS_DESKTOP_BREAKPOINT}px)`);
     const reducedTransparency = window.matchMedia("(prefers-reduced-transparency: reduce)");
 
     const sync = () => {
       const currentGeneration = ++generation;
+      cancelAnimationFrame(revealFrame);
+      clearTimeout(revealTimer);
       cleanup?.();
       cleanup = null;
-      if (!desktop.matches || reducedTransparency.matches) return;
+      const el = ref.current;
+      if (!el) return;
+      const reveal = () => el.removeAttribute("data-glass-pending");
+      if (!desktop.matches || reducedTransparency.matches) {
+        reveal();
+        return;
+      }
+
+      // Never leave content hidden if the engine takes too long to load.
+      if (preset === "pill" || preset === "performance") revealTimer = window.setTimeout(reveal, 2000);
 
       void ensureHyalite().then((api) => {
-        if (cancelled || currentGeneration !== generation || !api) return;
-        const el = ref.current;
-        if (!el) return;
+        if (cancelled || currentGeneration !== generation) return;
+        if (!api) {
+          clearTimeout(revealTimer);
+          reveal();
+          return;
+        }
 
         api.attach(el, GLASS_PRESETS[preset]);
+        if (preset === "pill" || preset === "performance") {
+          // Let Chromium paint the SVG filter before the component is visible.
+          revealFrame = requestAnimationFrame(() => {
+            revealFrame = requestAnimationFrame(() => {
+              clearTimeout(revealTimer);
+              reveal();
+            });
+          });
+        }
         // CSS consumes the live --hyalite variable. Materialize and resize may
         // replace its URL, so never pin backdrop-filter to a one-time snapshot.
         cleanup = () => api.detach(el);
@@ -52,6 +77,8 @@ export function useLiquidGlass(
     return () => {
       cancelled = true;
       generation++;
+      cancelAnimationFrame(revealFrame);
+      clearTimeout(revealTimer);
       desktop.removeEventListener("change", sync);
       reducedTransparency.removeEventListener("change", sync);
       cleanup?.();

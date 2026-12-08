@@ -7,7 +7,7 @@ source = root / "deploy" / "telemetry"
 files = {name: source / name for name in (
     "auth_service.py", "test_auth_service.py", "nginx-share-proxy.conf",
 )}
-files["I3PRO_SHARE_PROXY_SETUP.md"] = root / "docs" / "I3PRO_SHARE_PROXY_SETUP.md"
+files["I3PRO_SHARE_PROXY_SETUP.md"] = root / "docs" / "archive" / "I3PRO_SHARE_PROXY_SETUP.md"
 destination = root / "build" / "telemetry-share-proxy.zip"
 destination.parent.mkdir(parents=True, exist_ok=True)
 with ZipFile(destination, "w", ZIP_DEFLATED) as archive:

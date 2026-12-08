@@ -15,7 +15,7 @@ import hyaliteFallbackUrl from "../vendor/hyalite.js?url";
 /** 与 useIsMobile 的默认断点、Tailwind md 保持一致 */
 export const GLASS_DESKTOP_BREAKPOINT = 768;
 
-export type GlassPreset = "pill" | "panel" | "control" | "navigation";
+export type GlassPreset = "pill" | "performance" | "panel" | "control" | "navigation";
 
 /**
  * light: -40 而非上游默认的 -145。现有 CSS 皮肤的高光在顶部/左上
@@ -29,7 +29,9 @@ export const GLASS_PRESETS: Record<GlassPreset, HyaliteOptions> = {
    * blur 必须小 —— 折射与色散的前提都是"看得见背后"，重磨砂会把两者一起糊掉。
    * 适度保留色散，让深色背景上的彩色边缘更柔和，同时保留折射与高光。
    */
-  pill: { ...COMMON, bevel: 28, thickness: 28, blur: 1, dispersion: 0.15, rim: 0.8, materialize: 0 },
+  pill: { ...COMMON, bevel: 10, thickness: 18, blur: 0, dispersion: 0.08, rim: 0.8, materialize: 0, settle: 0 },
+  /** 成绩条保留轻度模糊，提高复杂赛车背景上的文字可读性。 */
+  performance: { ...COMMON, bevel: 10, thickness: 18, blur: 6, dispersion: 0.08, rim: 0.8, materialize: 0, settle: 0 },
   /** 导航岛 / 下拉 / 移动菜单：凭空出现的面，用 materialize 让折射涨起来 */
   panel: { ...COMMON, bevel: 24, thickness: 20, blur: 3, dispersion: 0.4, rim: 0.7, materialize: 200 },
   /** 48px 圆形控件：尺寸小，bevel 会被圆角 clamp，靠 thickness 撑位移 */

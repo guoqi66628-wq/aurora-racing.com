@@ -247,13 +247,13 @@ export default function Heritage() {
     },
     {
       year: "2026",
-      title: "砺锋再战 | 永逐极光",
+      title: "极光六载 | 冠启新程",
       description:
-        "二度出征西班牙，极光车队斩获电车组第十名，顺利完赛，实现海外赛事的历史性突破。历经海外赛道的实战检验，车队在单体壳轻量化、电控稳定性、底盘调校完成迭代优化。满载海外赛场的收获与成长，我们重整行装，向着合肥赛场进发，以成熟姿态迎接新的挑战，奔赴属于我们的星海。",
+        "2026年，极光车队一年三赛。我们从郑州锦标赛起步，随后第二次远征西班牙，以电车组第十名的成绩完赛。带着前两站积累的经验，我们在中国赛夺得冠军，并在直线加速、高速避障和耐久三个项目中均获第一。\n六年逐光，这座冠军奖杯见证了车队的成长，也标记着新的起点。明年，我们将以世界一流水平为目标，继续挑战新的极限。",
       images: [
+        getStoryImageUrl("2026-fsc-1.webp"),
         getStoryImageUrl("2026-1.webp"),
-        getStoryImageUrl("2026-2.webp"),
-        getStoryImageUrl("2026-3.webp"),
+        getStoryImageUrl("2026-fsc-3.webp"),
       ],
     },
   ];
@@ -302,7 +302,7 @@ export default function Heritage() {
                     </h3>
                   </div>
                   <div className="w-12 h-1 bg-aurora-purple mb-6"></div>
-                  <p className="text-aurora-black/70 leading-relaxed text-lg">
+                  <p className="text-aurora-black/70 leading-relaxed text-lg whitespace-pre-line">
                     {item.description}
                   </p>
                 </div>

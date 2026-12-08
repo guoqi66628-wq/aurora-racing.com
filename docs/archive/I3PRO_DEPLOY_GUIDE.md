@@ -9,9 +9,9 @@
 
 整个部署分成七步。第 1～5 步先让分析工作台独立运行并验证，再进行第 6 步的官网入口接入。
 
-![i3pro 与官网同机部署流程](images/i3pro-deployment-flow.png)
+![i3pro 与官网同机部署流程](../images/i3pro-deployment-flow.png)
 
-[打开清晰版流程图（SVG）](images/i3pro-deployment-flow.svg)。
+[打开清晰版流程图（SVG）](../images/i3pro-deployment-flow.svg)。
 
 | 步骤 | 用简单的话说 | 在哪里操作 | 完成标志 | 详细步骤 |
 | --- | --- | --- | --- | --- |
@@ -627,7 +627,7 @@ systemctl disable i3pro
 - [htpasswd 使用说明](https://httpd.apache.org/docs/2.4/programs/htpasswd.html)
 - [systemd 资源控制说明](https://manpages.debian.org/bookworm/systemd/systemd.resource-control.5.en.html)
 - [systemd 启动频率限制](https://manpages.debian.org/bookworm/systemd/systemd.unit.5.en.html)
-- [Aurora Racing 项目规范](../AGENT.md)
+- [Aurora Racing 项目规范](../../AGENT.md)
 
 ## 15. 部署记录
 

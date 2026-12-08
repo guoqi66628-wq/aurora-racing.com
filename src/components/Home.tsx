@@ -1,3 +1,4 @@
+import { showLabAndTelemetryLinks } from "../lib/siteFeatures";
 import { motion } from "motion/react";
 import { Instagram, ShoppingCart } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
@@ -539,6 +540,7 @@ export default function Home() {
             </svg>
           </a>
 
+          {showLabAndTelemetryLinks && (
           <a
             ref={storeRef}
             href="https://lab.aurora-racing.com/"
@@ -547,6 +549,7 @@ export default function Home() {
           >
             <ShoppingCart size={18} className="md:w-5 md:h-5" />
           </a>
+          )}
         </div>
       </motion.div>
     </section>

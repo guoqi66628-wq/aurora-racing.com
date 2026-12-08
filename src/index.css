@@ -114,6 +114,10 @@ html.is-scrolling {
 }
 
 @media (min-width: 768px) {
+  .specs-glass[data-glass-pending] {
+    visibility: hidden;
+  }
+
   .liquid-glass {
     /* 桌面端：深色模式玻璃效果 - 增强层次和深度 */
     background:

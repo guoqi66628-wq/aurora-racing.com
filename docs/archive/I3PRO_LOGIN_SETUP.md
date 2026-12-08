@@ -129,7 +129,7 @@ curl -i http://127.0.0.1:8732/auth/session
 
 ### 首次接入或替换整份配置
 
-已根据 2026-10-13 提供的完整宝塔配置生成 [整站替换版](../deploy/telemetry/telemetry.aurora-racing.com.conf)：保留证书、证书校验 include、扩展 include、伪静态 include、日志路径，以及实际的 `256m` 上传限制。此文件是整个 `server` 块的替换版本，不能追加到原配置末尾；它与 `nginx-locations.conf` 是两种使用方式，不要同时粘贴。外部 include 的实际内容仍需在服务器通过 `nginx -t` 检查。
+已根据 2026-10-13 提供的完整宝塔配置生成 [整站替换版](../../deploy/telemetry/telemetry.aurora-racing.com.conf)：保留证书、证书校验 include、扩展 include、伪静态 include、日志路径，以及实际的 `256m` 上传限制。此文件是整个 `server` 块的替换版本，不能追加到原配置末尾；它与 `nginx-locations.conf` 是两种使用方式，不要同时粘贴。外部 include 的实际内容仍需在服务器通过 `nginx -t` 检查。
 
 启用前先确认第 4 节的服务已启动、登录页文件已上传，且使用最新 Lua 版配置。旧版中任何 `auth_request` 指令（包括 `auth_request off`）都不能用于当前服务器。仅替换 Nginx 配置无法自动安装认证服务和登录页。
 

@@ -209,7 +209,7 @@ npm run package:hybrid
 
 ## 📞 相关文档
 
-- [宝塔面板部署指南](../docs/BAOTA-DEPLOYMENT.md)
+- [宝塔面板部署指南（历史记录）](../docs/archive/BAOTA-DEPLOYMENT.md)
 - [部署方案对比](../docs/DEPLOYMENT-COMPARISON.md)
 
 ---

@@ -124,8 +124,8 @@
 
     async function loadHyalite() {
       try {
-        // Load from dist
-        const module = await import('./dist/assets/hyalite-B19RTjPn.js');
+        // Run through the Vite development server so this always uses the current source.
+        await import('/src/vendor/hyalite.js');
         HyaliteAPI = window.Hyalite;
 
         if (!HyaliteAPI) {

@@ -8,7 +8,7 @@ names = ("aurora_lowmem.py", "run_service_lowmem.py", "retention.py", "activity.
          "test_lowmem.py", "test_retention.py", "aurora-i3pro-cleanup.service",
          "aurora-i3pro-cleanup.timer", "LICENSE")
 files = {name: source / name for name in names}
-files["I3PRO_RETENTION_SETUP.md"] = root / "docs" / "I3PRO_RETENTION_SETUP.md"
+files["I3PRO_RETENTION_SETUP.md"] = root / "docs" / "archive" / "I3PRO_RETENTION_SETUP.md"
 destination = root / "build" / "i3pro-retention.zip"
 destination.parent.mkdir(parents=True, exist_ok=True)
 with ZipFile(destination, "w", ZIP_DEFLATED) as archive:

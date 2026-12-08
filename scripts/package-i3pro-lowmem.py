@@ -9,7 +9,7 @@ files = {name: source / name for name in (
     "benchmark_lowmem.py", "LICENSE",
     "retention.py", "activity.js", "test_retention.py",
 )}
-files["I3PRO_LOWMEM_SETUP.md"] = root / "docs" / "I3PRO_LOWMEM_SETUP.md"
+files["I3PRO_LOWMEM_SETUP.md"] = root / "docs" / "archive" / "I3PRO_LOWMEM_SETUP.md"
 destination = root / "build" / "i3pro-lowmem-576.zip"
 destination.parent.mkdir(parents=True, exist_ok=True)
 with ZipFile(destination, "w", ZIP_DEFLATED) as archive:

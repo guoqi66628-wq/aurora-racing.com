@@ -1,3 +1,4 @@
+import { showLabAndTelemetryLinks } from "../lib/siteFeatures";
 import { getAssetUrl } from "../utils/cdn";
 import { useState, useEffect, useRef, type PointerEvent as ReactPointerEvent } from "react";
 import { motion, useScroll, useMotionValueEvent, AnimatePresence, useReducedMotion } from "motion/react";
@@ -513,6 +514,7 @@ export default function Navbar() {
               </a>
             )
           ))}
+          {showLabAndTelemetryLinks && (<>
           <div
             className="nav-dropdown-group relative group"
             data-open={isLabOpen}
@@ -562,6 +564,7 @@ export default function Navbar() {
           >
             TELEMETRY
           </a>
+          </>)}
         </div>
 
         {/* Mobile Nav Toggle */}
@@ -691,6 +694,7 @@ export default function Navbar() {
                     </motion.a>
                   )
                 ))}
+                {showLabAndTelemetryLinks && (<>
                 <div className="flex flex-col">
                   <button
                     type="button"
@@ -724,6 +728,7 @@ export default function Navbar() {
                 >
                   TELEMETRY
                 </a>
+                </>)}
               </div>
             </motion.div>
           </>

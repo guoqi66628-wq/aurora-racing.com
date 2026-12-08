@@ -64,22 +64,28 @@ public/
     partners/    赞助商 Logo
     store/       商店或购买二维码
     team/        队员照片
+assets/originals/ 原始素材，不直接发布
 src/
   components/    页面区块与复用组件
   App.tsx        单页应用结构
   main.tsx       React 入口
   index.css      Tailwind v4 主题变量与全局样式
 dist/            生产构建产物，不手写修改
+tools/diagnostics/ 本地诊断页面，不参与正式构建
+examples/        独立示例，不参与正式构建
+deploy/          部署配置和保留的辅助项目
 ```
 
-当前页面以单页锚点区块组织：
+桌面端使用 `#/specs`、`#/story`、`#/team` 切换内容，移动端以单页滚动和锚点组织：
 
 - `Home`：首页 Hero、赛事倒计时、社交入口
 - `Partners`：赞助商展示
-- `Specs`：历代赛车与参数
+- `Specs`：历代赛车、参数与赛事成绩；移动端卡片展示 FSC 成绩
 - `Heritage`：车队历史
 - `Team`：队员展示
-- `Contact`：页脚、社交媒体、备案信息、商店二维码
+- `Contact`：页脚、社交媒体和备案信息
+
+赛车数据维护在 `src/components/Specs.tsx`，未知成绩和参数以 `-` 占位；移动端和桌面端共用赛事数据。车队历程文字和照片顺序维护在 `src/components/Heritage.tsx`，故事图片展示版本使用 `public/images/heritage/display-v1/`。赛事日程和时区维护在 `src/lib/raceSchedule.ts`。官网暂时关闭的辅助入口由 `src/lib/siteFeatures.ts` 控制，未经明确要求不要重新开放。
 
 新增大型模块时，优先放在 `src/components/` 下，并保持一个组件承担一个清晰页面区块。若未来组件数量明显增长，再考虑拆分为 `src/components/<section>/`、`src/data/`、`src/lib/`、`src/hooks/` 等目录。
 
@@ -170,7 +176,7 @@ dist/            生产构建产物，不手写修改
 
 - 所有源码文件应使用 UTF-8 编码。
 - 中文内容必须在编辑器、浏览器和构建产物中都能正确显示。
-- 当前项目中已有部分中文文本看起来存在编码损坏。后续修复内容时，应优先恢复真实中文，而不是继续复制乱码。
+- 修改中文时检查编辑器和终端的 UTF-8 编码；发现实际乱码时应恢复真实内容，而不是复制乱码。
 - 面向海外的内容应保持英文可读，至少核心导航、首屏、赛车标题、社交链接和 SEO 描述要自然。
 - 中文与英文内容都应避免夸张失实宣传。赛事成绩、奖项、赞助关系必须经过确认。
 - 备案号、公安备案号、学校地址等合规信息发布前必须核对。
@@ -188,15 +194,16 @@ dist/            生产构建产物，不手写修改
 npm run deploy:assets      # 增量同步 public/ 到七牛
 ```
 
-  本地开发不走 CDN，漏传在本地完全看不出来。`npm run verify:assets` 会在部署前拦截这类问题，详见 14.1。
+  本地开发的图片不走 CDN，漏传在本地不易发现。`npm run verify:assets` 只能检查从构建产物中识别出的资源；动态拼接的路径（例如故事图片）还需逐项检查 CDN，详见 14.1。
 
 - 首页首屏图必须同时考虑桌面和移动端，当前约定：
   - `/images/hero/hero-desktop.webp`
-  - `/images/hero/hero-mobile.webp`
+  - `/images/hero/hero-mobile-20261031.webp`
 - 关键图片应写 `width`、`height`、`decoding`，非首屏图片使用 `loading="lazy"`。
 - 首屏 LCP 图片不要懒加载，应保持预加载或高优先级策略。
 - Logo、赞助商 Logo、赛车图、队员照片命名应稳定，方便替换。
 - 不要把超大原图直接放入项目。上传前应压缩、裁切、转 WebP，并检查清晰度。
+- 需保留的原图放在 `assets/originals/`，不要放入 `public/images/`：同步脚本会处理 JPG/PNG 并可能覆盖同名 WebP。
 - 替换赞助商 Logo 时必须确认：
   - 赞助等级是否正确
   - Logo 是否清晰
@@ -237,7 +244,7 @@ npm run deploy:assets      # 增量同步 public/ 到七牛
   注意 `dispersion` 只要 > 0 就是每通道一遍，0.07 与 0.5 的开销相同 —— 要省就只能归零。
 - 色散强度取决于**背景明暗结构**，不是参数：深色纯背景上即使 `dispersion: 0.5` 也几乎看不见，
   高对比边缘（绿色光带、白色车身、条纹）才拆得出青/洋红。调不出效果先看背景，别一路加参数。
-- 参数只写在 `src/lib/liquidGlass.ts` 的 `GLASS_PRESETS`（`pill` / `panel` / `control`），
+- 参数只写在 `src/lib/liquidGlass.ts` 的 `GLASS_PRESETS`（`pill` / `performance` / `panel` / `control` / `navigation`），
   不要把数值散进组件。`Hyalite.setOpts` 是**全局**的，不能用来做单元素 hover 调参。
 - 尺寸相近的同类元素保持**同宽同圆角**，好命中贴图分桶共享（4 个 `LiquidSpec` 共用一张）。
 - 新增玻璃类必须自带 `--hyalite: initial` 与完整 fallback。`--hyalite` 可继承，
@@ -246,6 +253,7 @@ npm run deploy:assets      # 增量同步 public/ 到七牛
   也不要用 `transition: all`，它会把 `backdrop-filter` 拖进过渡。
 - 直角元素拿不到折射效果：bevel 会被 clamp 到最大圆角，通栏直角只剩 1px 折射带。
 - 移动端（`<768px`）保持关闭，除非有真机数据支撑。
+- 赛车参数和成绩条在折射纹理准备后显示；不支持或加载超时使用备用效果。`performance` 为成绩条单独保留模糊，确保文字清晰。
 - 线上排障：`?glass=off` / `?glass=force`，或 `document.documentElement.dataset.hyalite`，不必发版。
 - 若将来加 CSP：位移贴图是 `data:` URL，**必须**允许 `img-src data:`。
 
@@ -260,6 +268,8 @@ npm run deploy:assets      # 增量同步 public/ 到七牛
 - favicon 使用 `public/images/logos/` 下的正式资源
 
 未来如果引入多页面、博客或新闻，应为每个页面提供独立标题、描述、封面图和结构化数据。
+
+`public/sitemap.xml` 收录官网首页，构建时复制到 `dist/`。目前的 `#` 路由不是独立路径，不应作为独立页面加入站点地图。新增可抓取的独立页面后再同步更新；发布后确认网站根目录可访问该文件。
 
 ## 12. 安全与隐私
 
@@ -335,7 +345,7 @@ npm run deploy              # 同步 → 构建 → 校验，一条命令走完
 npm run deploy:assets -- --refresh
 ```
 
-- `npm run verify:assets` 失败会中止流程并列出不可达的资源，最常见原因是新增图片忘记同步。
+- `npm run verify:assets` 失败会中止流程并列出识别出的不可达资源；动态拼接的图片地址需另行核对，不能把通过结果当作全部资源可用的保证。
 
 ### 14.1 阿里云轻量服务器 / 宝塔面板
 
@@ -456,7 +466,7 @@ AI 助手在修改本项目时必须：
 
 ## 18. 长期维护建议
 
-- 尽快修复源码中已出现的中文乱码，并确认编辑器统一使用 UTF-8。
+- 保持编辑器使用 UTF-8，发现实际中文乱码时及时修复。
 - 将赛车数据、队员数据、赞助商数据、历史内容逐步抽离到 `src/data/`，降低组件体积。
 - 为图片压缩建立固定流程，例如统一使用 Sharp 或其他工具生成 WebP。
 - 为正式发布建立版本记录，记录每次上线时间、改动内容和回滚方式。

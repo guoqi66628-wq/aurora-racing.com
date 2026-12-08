@@ -51,11 +51,19 @@ const carData: CarData[] = [
     year: 2021,
     highlight: "初露锋芒",
     image: getAssetUrl("/images/cars/car-2021.webp"),
+    specs: { weight: "-", wheelbase: "-", track: "-" },
+    results: [
+      { event: "FSC", skidpad: "-", acceleration: "-", autocross: "-", endurance: "-", enduranceColor: "text-aurora-white" }
+    ],
   },
   {
     year: 2022,
     highlight: "轮边电机",
     image: getAssetUrl("/images/cars/car-2022.webp"),
+    specs: { weight: "-", wheelbase: "-", track: "-" },
+    results: [
+      { event: "FSC", skidpad: "-", acceleration: "-", autocross: "-", endurance: "-", enduranceColor: "text-aurora-white" }
+    ],
   },
   {
     year: 2023,
@@ -82,6 +90,7 @@ const carData: CarData[] = [
     specs: { weight: "219kg", wheelbase: "1530mm", track: "1270mm" },
     results: [
       { event: "FSC", skidpad: "4.92s", skidpadRank: 1, acceleration: "3.81s", accelerationRank: 2, autocross: "65.111s", autocrossRank: 3, endurance: "DNF", enduranceColor: "text-rose-500" },
+      { event: "FSS", skidpad: "-", acceleration: "-", autocross: "-", endurance: "-", enduranceColor: "text-aurora-white" },
       { event: "FSTC", sprintDuel: "-", acceleration: "3.72s", accelerationRank: 1, autocross: "54.279s", autocrossRank: 1, endurance: "1422.993s", enduranceRank: 5, enduranceColor: "text-[#a5d6a7]" }
     ]
   },
@@ -89,11 +98,10 @@ const carData: CarData[] = [
     year: 2026,
     highlight: "全面进化",
     image: getAssetUrl("/images/cars/car-2026.webp"),
-    specs: { weight: "199kg", wheelbase: "1530mm", track: "1250mm" },
+    specs: { weight: "194kg", wheelbase: "1530mm", track: "1250mm" },
     results: [
-      { event: "FSS", skidpad: "4.979s", skidpadRank: 9, acceleration: "3.489s", accelerationRank: 6, autocross: "86.175s", autocrossRank: 9, endurance: "DQ", enduranceColor: "text-aurora-white" },
-      // FSC 尚未开赛，占位
-      { event: "FSC", skidpad: "-", acceleration: "-", autocross: "-", endurance: "-", enduranceColor: "text-aurora-white" }
+      { event: "FSC", skidpad: "5.05s", skidpadRank: 7, acceleration: "3.68s", accelerationRank: 1, autocross: "59.263s", autocrossRank: 1, endurance: "1314.636s", enduranceRank: 1, enduranceColor: "text-[#a5d6a7]" },
+      { event: "FSS", skidpad: "4.979s", skidpadRank: 9, acceleration: "3.489s", accelerationRank: 6, autocross: "86.175s", autocrossRank: 9, endurance: "DQ", enduranceColor: "text-aurora-white" }
     ]
   }
 ];
@@ -162,6 +170,13 @@ function MobileCarCarousel({ cars, activeIndex, onPrevious, onNext, onDragProgre
       <motion.div className="flex gap-3 items-start pt-4 pb-7" style={{ x, marginLeft: "calc(50% - min(50vw - 16px, 176px) - min(100vw - 32px, 352px) - min(100vw - 32px, 352px) - 24px)" }}>
         {indexes.map((index, position) => {
           const car = cars[index];
+          const fsc = car.results?.find((result) => result.event === "FSC");
+          const fscMetrics = [
+            { label: "八字绕环", value: fsc?.skidpad, rank: fsc?.skidpadRank },
+            { label: "直线加速", value: fsc?.acceleration, rank: fsc?.accelerationRank },
+            { label: "高速避障", value: fsc?.autocross, rank: fsc?.autocrossRank },
+            { label: "耐久", value: fsc?.endurance, rank: fsc?.enduranceRank },
+          ];
           return <div key={car.year} data-car-card aria-hidden={position !== 2} className="shrink-0 w-[min(calc(100vw-32px),352px)] bg-white rounded-3xl border border-slate-200/50 overflow-hidden shadow-[0_6px_16px_rgba(0,0,0,0.05)] select-none">
             <div className="relative w-full aspect-[4/3] bg-slate-50 overflow-hidden"><img src={car.image} alt={`Aurora Racing Car ${car.year}`} width="800" height="600" loading="eager" decoding="async" draggable={false} className="w-full h-full object-cover" style={car.year === 2024 ? { objectPosition: "75% center" } : undefined} referrerPolicy="no-referrer" /><div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/65 to-transparent" /></div>
             <div className="relative overflow-hidden p-6" style={{ fontFamily: '"Alibaba PuHuiTi 3", sans-serif' }}>
@@ -169,7 +184,7 @@ function MobileCarCarousel({ cars, activeIndex, onPrevious, onNext, onDragProgre
               <div aria-hidden="true" className="absolute inset-0 bg-black/55" />
               <div aria-hidden="true" className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black/50 to-transparent" />
               <div className="relative"><h3 className="text-2xl font-semibold text-white tracking-tight mb-4">AURORA-{car.year.toString().slice(-2)}</h3>
-              <div className="flex flex-col">{(car.specs ? [{ label: "重量", value: car.specs.weight }, ...(car.specs.track ? [{ label: "轮距", value: car.specs.track }] : []), { label: "轴距", value: car.specs.wheelbase }] : [{ label: "赛季", value: String(car.year) }, { label: "车号", value: yearNameMap[car.year] }, { label: car.year === 2021 ? "首次参赛" : "参赛第二年挑战四电机技术", value: "" }]).map((item, i, all) => <div key={item.label || "empty"} className={`flex min-h-[49px] justify-between items-center py-3 ${i < all.length - 1 ? "border-b border-white/15" : ""}`}><span className="text-white/80 font-medium text-sm tracking-wide">{item.label}</span><span className="font-bold text-white text-base">{item.value}</span></div>)}</div>
+              <div className="flex flex-col">{fscMetrics.map((item, i) => <div key={item.label} className={`flex min-h-[49px] justify-between items-center gap-3 py-3 ${i < fscMetrics.length - 1 ? "border-b border-white/30" : ""}`}><span className="text-white font-semibold text-sm tracking-wide">{item.label}</span><span className="flex items-center justify-end gap-2"><span className="font-bold text-white text-base">{item.value ?? "-"}</span>{item.rank !== undefined && <span className={`min-w-[42px] rounded-full px-2 py-0.5 text-center text-xs font-bold leading-none ${item.rank === 1 ? "bg-[#00df3d] text-black" : "border border-white/40 bg-white/10 text-white/70"}`}>(P{item.rank})</span>}</span></div>)}</div>
               </div>
             </div>
           </div>;
@@ -514,14 +529,16 @@ function PerformanceBar({
 }) {
   const perfRef = useRef<HTMLDivElement>(null);
   // 宽度随内容变，单独一张贴图（不与固定宽的 LiquidSpec 共享）
-  useLiquidGlass(perfRef, "pill");
+  useLiquidGlass(perfRef, "performance");
 
   const metrics = METRIC_ORDER.filter((m) => result[m.key] !== undefined);
 
   return (
     <motion.div
       ref={perfRef}
+      data-glass-pending=""
       onClick={onSelect}
+      initial={false}
       animate={{
         y: depth * 14,
         scale: 1 - depth * 0.04,
@@ -536,7 +553,9 @@ function PerformanceBar({
             { zIndex: 10 - depth, position: "absolute", top: 0, left: "50%" }
           : { zIndex: 10 - depth, position: "relative" }
       }
-      className={`liquid-glass specs-glass w-full md:w-auto px-4 sm:px-8 md:px-10 py-4 sm:py-5 flex flex-wrap sm:flex-nowrap md:flex-row items-center justify-between sm:justify-center md:justify-center gap-y-2 sm:gap-6 rounded-2xl md:rounded-full md:mx-0 ${
+      className={`liquid-glass specs-glass w-full px-4 sm:px-8 md:px-10 py-4 sm:py-5 flex flex-wrap sm:flex-nowrap md:flex-row items-center gap-y-2 sm:gap-6 rounded-2xl md:rounded-full md:mx-0 ${
+        result.event === "FSS" && result.skidpad === "-" ? "md:w-full justify-between" : "md:w-auto justify-between sm:justify-center md:justify-center"
+      } ${
         onSelect ? "cursor-pointer" : ""
       } ${stacked && depth !== 0 ? "pointer-events-none" : ""}`}
     >
@@ -599,6 +618,7 @@ function LiquidSpec({ label, value }: { label: string, value: string }) {
   return (
     <div
       ref={specRef}
+      data-glass-pending=""
       className="liquid-glass specs-glass px-3 py-3 md:px-6 md:py-3 flex flex-col md:grid md:grid-cols-[1fr_auto_1fr] items-center justify-center gap-1 md:gap-0 w-full md:w-[320px] rounded-2xl md:rounded-full"
     >
       <span className="text-white/80 text-[10px] sm:text-xs md:text-base font-medium uppercase md:normal-case tracking-wider md:tracking-normal md:text-right md:pr-1">{label}</span>

@@ -1,3 +1,4 @@
+import { showLabAndTelemetryLinks } from "../lib/siteFeatures";
 import { getAssetUrl } from "../utils/cdn";
 import { Instagram, ShoppingCart } from "lucide-react";
 import AuroraLogo from "./AuroraLogo";
@@ -97,13 +98,15 @@ export default function Footer() {
               </svg>
             </a>
 
-            <a
+            {showLabAndTelemetryLinks && (
+          <a
               href="https://lab.aurora-racing.com/"
               aria-label="Visit Aurora Racing Lab"
               className="w-10 h-10 md:w-12 md:h-12 rounded-full bg-[#1f1f2e] flex items-center justify-center text-aurora-white hover:bg-aurora-purple hover:scale-110 focus:scale-110 transition-all duration-300 shadow-lg outline-none"
             >
               <ShoppingCart size={18} className="md:w-5 md:h-5" />
             </a>
+          )}
           </div>
         </div>
       </div>
